@@ -31,6 +31,7 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence
 
 from common import REPORT_BANNER, REPORT_TYPE, attach_pagination, call_tool_once, collect_detail_pages, json_dumps, load_json_file, paid_call_scope, print_json
 import mcp_client
+from semantic_review import prepare_draft
 from render_report import render_html, render_markdown, html_to_pdf
 
 from goods_content_review import apply_content_review
@@ -859,6 +860,8 @@ def main() -> None:
         payload = build_dry_run_payload(args.enterprise, args.keyword_type)
     else:
         payload = build_payload(args.enterprise, args.keyword_type, opts)
+
+    payload = prepare_draft(payload)
 
     if args.output:
         out = pathlib.Path(args.output).expanduser()
