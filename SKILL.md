@@ -26,6 +26,25 @@ description: Use for generating a professional goods big-data report (商品大�
 - 报告所有章节标题、指标卡标签必须用中文；`core_analysis.sections` 的 `title` 字段必须中文，不可显示英文 key（如 `holders`、`investments`）。
 - 指标值必须可读化：金额格式为"X 亿/万 + 币种"，地址拼接省市区，比率显示百分号。详见 `references/report-output.md` 的「数据格式约束」。
 
+## 分析前需求澄清（表单点选，内置猜想）
+
+当用户的商品选品/价格带分析未明确国内或海外渠道口径、品牌核验范围或是否跨源穿透 IP 护城河时，**在真实查询前**使用点选表单（`ask_question`）快速确认，AI 自动将最佳猜想置顶为 `(推荐)`：
+
+1. **商品与渠道口径**（单选）：`国内零售商品 + 品牌明细 + 国内电商店铺（推荐，默认）` / `国内外全网店渠道对照（--channel-source global_store）` / `海外网店商品与品牌专题（--source overseas）`
+2. **跨源 IP 护城河穿透开关**（单选）：`开启 L4 跨商标与专利自主护城河核验（推荐，默认）` / `仅做商品与价格带域内分析（--no-deep-probe，关闭后彻底隐藏 L4 板块，零空壳）`
+3. **明细分页预算**（单选）：`标准 1 页现价摸底（推荐，--max-pages 1）` / `扩大至 3 页扩展 SKU 样本覆盖（--max-pages 3）`
+
+> **跳过规则**：若用户已在提示词中指明渠道/参数或开关，直接执行不重复弹窗。**未选即隐藏铁律**：传入 `--no-deep-probe` 时，Excel 与 HTML 看板中彻底省略 L4 跨源 IP 核验表与标题，绝不出现“未启用/未执行跨MCP”占位壳。
+
+- **采样分页预算（单选，按需控制计费与统计置信度）**：`快速 1 页（默认初筛，--max-pages 1）` / `标准 5 页（推荐，兼顾复购/分布规律与成本，--max-pages 5）` / `深度 20 页（全量深挖，--max-pages 20）`。若单页截断样本 `< 30` 条，结论引擎自动将明细级发现标注为「样本观察」并在摘要提示扩页建议。
+
+## MCP 回数第一步：数据质检与清洗加工（强制）
+
+MCP 返回商品明细、品牌与渠道店铺样本后，**第一步必须执行 `scripts/goods_hygiene.py`**（`clean_goods_payload` + `summarize_hygiene`）：
+1. 对商品 SKU、品牌及渠道店铺列表统一规范化并精确去重；
+2. 识别并标注 `<= 0` 或 `>= 10,000,000` 等占位标价/异常价格样本，避免均值失真；
+3. 质检结果写入 `data_source.data_hygiene`，在清洗基础上开展 L3 价格带离散度、品牌归属边界与 L4 自主 IP 护城河研判。
+
 ## 付费调用纪律（先规划后查询）
 
 每次真实调用均按接口/页计费，必须先规划再查询，不得默认全量拉取：
@@ -162,6 +181,17 @@ python scripts/render_report.py --input output/goods.json --output output/goods.
 6. **交付前自检**：正文不出现 `keywordType`、`domestic_store` 等内部参数/数据源代码；同义解读不重复进入执行摘要。
 
 离线复核已有 JSON（不调用 MCP）：`python scripts/goods_content_review.py --input <report.json> --out-dir <dir>`；纯函数为 `goods_content_review.apply_content_review(report)`。
+
+<!-- DOMAIN_DELIVERABLES_SKILL_DOC -->
+### 领域原生高价值交付物（Deliverables）
+
+当传入 `--output` 或 `--report-output` 时，采集草稿与 `review_report.py` 终稿会在同目录自动生成下列领域原生交付物（写入 `payload["deliverables"]`）：
+
+- `商品选品与价格台账_<主体>.xlsx`（``xlsx``）：5-Sheet 选品台账（选品总览与KPI / 商品SKU与价格台账 / 品牌矩阵分析 / 渠道店铺分布 / 价格带穿透与IP核验；关闭 `--no-deep-probe` 自动隐藏 L4 跨源核验表）
+- `商品选品与渠道看板_<主体>.html`（``board_html``）：纯离线交互商品选品与价格带看板（含清洗状态条、L3 价格离散/品牌边界研判、可选 L4 商标/专利护城河穿透 + 静态 `<svg>` 保底），零外部 CDN
+
+- **控制参数**：`--probe-top N`（默认 10）控制 L4 穿透上限；`--no-deep-probe` 关闭 L4 跨商标/专利核验并彻底隐藏 L4 板块；`--no-deliverables` 可跳过扩展交付物生成。
+- **反幻觉边界**：仅统计本次采样的商品 SKU 与显式价格字段，禁止从局部 SKU 样本价格带外推全品类 GMV 或市场份额。
 
 若 API 调用失败，明确报出缺失的配置 / 缺失的工具 / MCP 错误 / 参数校验错误 / 上游网络错误，给出 dry-run 命令或配置步骤，绝不暴露密钥。
 

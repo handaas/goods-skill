@@ -27,14 +27,22 @@ import argparse
 import datetime as dt
 import json
 import pathlib
+import re as _re
 from typing import Any, Dict, List, Mapping, Optional, Sequence
 
 from common import REPORT_BANNER, REPORT_TYPE, attach_pagination, call_tool_once, collect_detail_pages, json_dumps, load_json_file, paid_call_scope, print_json
 import mcp_client
+from goods_conclusions import synthesize_goods_conclusions
 from semantic_review import prepare_draft
 from render_report import render_html, render_markdown, html_to_pdf
 
 from goods_content_review import apply_content_review
+from goods_catalog_model import build_goods_catalog_model
+from goods_hygiene import clean_goods_payload, summarize_hygiene
+from goods_cross_probe import probe_goods_cross
+from goods_forensics import analyze_goods_forensics
+from deliver_goods_workbook import build_goods_workbook
+from deliver_goods_board import write_goods_board_html
 
 SAMPLE_PATH = pathlib.Path(__file__).resolve().parent.parent / "assets" / "report.example.json"
 
@@ -44,6 +52,33 @@ T_ENTERPRISE_PRODUCTS = "goods_enterprise_products"
 T_OVERSEAS_PRODUCTS = "goods_overseas_store_products"
 T_BRAND = "goods_brand"
 T_CHANNEL = "goods_channel"
+
+
+def _safe_filename(name: str) -> str:
+    cleaned = _re.sub(r'[\\/:*?"<>|\s]+', "_", str(name or "").strip()).strip("_")
+    return (cleaned or "目标企业")[:40]
+
+
+def generate_deliverables(payload: Dict[str, Any], out_dir: pathlib.Path) -> List[Dict[str, str]]:
+    """Produce 4-Sheet Goods Selection Workbook (.xlsx) and Selection Board HTML."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    subject = payload.get("subject") or {}
+    core = payload.setdefault("core_analysis", {})
+    if "goods_catalog" not in core:
+        core["goods_catalog"] = build_goods_catalog_model(
+            payload, dry_run=bool((payload.get("data_source") or {}).get("dry_run"))
+        )
+    safe_name = _safe_filename(str(subject.get("enterprise") or subject.get("match_raw") or "目标企业"))
+    xlsx_path = out_dir / f"商品选品与价格台账_{safe_name}.xlsx"
+    html_path = out_dir / f"商品选品与渠道看板_{safe_name}.html"
+    build_goods_workbook(payload, xlsx_path)
+    write_goods_board_html(payload, html_path)
+    deliverables = [
+        {"kind": "xlsx", "title": "商品选品与价格台账（4-Sheet Excel）", "path": str(xlsx_path)},
+        {"kind": "board_html", "title": "商品选品与渠道价格带看板（HTML）", "path": str(html_path)},
+    ]
+    payload["deliverables"] = deliverables
+    return deliverables
 
 # Default Literal selectors.
 DEFAULT_SEARCH_SOURCE = "retail"
@@ -597,7 +632,8 @@ def build_abstract(subject: Mapping[str, Any], core: Mapping[str, Any], metrics:
 # Dry-run sample
 # --------------------------------------------------------------------------- #
 
-def build_dry_run_payload(raw: str, keyword_type: str) -> Dict[str, Any]:
+def build_dry_run_payload(raw: str, keyword_type: str, *, deep_probe: bool = True) -> Dict[str, Any]:
+    import copy as _copy
     try:
         sample = load_json_file(SAMPLE_PATH)
     except Exception:
@@ -605,9 +641,21 @@ def build_dry_run_payload(raw: str, keyword_type: str) -> Dict[str, Any]:
     sample = sample if isinstance(sample, dict) else {}
     subject = sample.get("subject") or {"enterprise": raw, "matchKeyword": raw, "keywordType": keyword_type, "match_raw": raw}
     subject = {**subject, "match_raw": raw, "keywordType": keyword_type}
-    core = sample.get("core_analysis") or {}
+    core = _copy.deepcopy(sample.get("core_analysis") or {})
+    _, a1 = clean_goods_payload(core.get("search_records") or [], dataset="商品样本明细", key_fields=("商品名称", "来源"), price_fields=("价格",))
+    _, a2 = clean_goods_payload(core.get("channel_analysis") or [], dataset="渠道店铺明细", key_fields=("店铺名称", "平台"))
     metrics = sample.get("metrics") or []
-    return _assemble(subject, core, metrics, dry_run=True, selectors={})
+    report = _assemble(subject, core, metrics, dry_run=True, selectors={})
+    model = build_goods_catalog_model(report, dry_run=True)
+    report["core_analysis"]["goods_catalog"] = model
+    report["core_analysis"]["goods_forensics"] = analyze_goods_forensics(
+        model,
+        cross_probe={"probed": True, "tm_count": 0, "tm_valid": 0, "patent_total": 0} if deep_probe else None,
+        deep_probe_enabled=deep_probe,
+    )
+    report.setdefault("data_source", {})["data_hygiene"] = summarize_hygiene([a1, a2])
+    report["data_source"]["enabled_modules"] = {"deep_probe_enabled": bool(deep_probe)}
+    return synthesize_goods_conclusions(report)
 
 
 # --------------------------------------------------------------------------- #
@@ -739,6 +787,7 @@ def build_payload(raw: str, keyword_type: str, opts: Mapping[str, Any]) -> Dict[
 
     # Enterprise-scoped products replace the removed goods_profile tool.
     profile: Any = {}
+    fallback_notes: List[str] = []
     if selectors["profile_source"] == "overseas":
         # Overseas product lookup requires a store id; the caller's keyword is
         # passed verbatim and the report labels this limitation.
@@ -751,6 +800,16 @@ def build_payload(raw: str, keyword_type: str, opts: Mapping[str, Any]) -> Dict[
             "matchKeyword": enterprise, "productType": product_type,
             "keywordType": keyword_type, "pageSize": page_size,
         }, get_rows=_first_list, get_total=_safe_total, is_error=_is_api_error, max_pages=max_pages)
+        # Auto-fallback: when caller didn't force --source and retail returns 0 rows, try ecommerce products
+        if not opts.get("source") and product_type == "retail" and not _first_list(profile):
+            ecom_profile = collect_detail_pages(_safe_call, T_ENTERPRISE_PRODUCTS, {
+                "matchKeyword": enterprise, "productType": "ecommerce",
+                "keywordType": keyword_type, "pageSize": page_size,
+            }, get_rows=_first_list, get_total=_safe_total, is_error=_is_api_error, max_pages=max_pages)
+            if _first_list(ecom_profile):
+                profile = ecom_profile
+                selectors["search_source"] = "ecommerce"
+                fallback_notes.append("零售商品口径无记录，已自动切换电商商品口径（ecommerce）补采")
 
     brand = _safe_call(T_BRAND, {
         "matchKeyword": enterprise, "view": selectors["brand_view"],
@@ -760,6 +819,27 @@ def build_payload(raw: str, keyword_type: str, opts: Mapping[str, Any]) -> Dict[
         "matchKeyword": enterprise, "source": selectors["channel_source"],
         "keywordType": keyword_type, "pageSize": page_size,
     }, get_rows=_first_list, get_total=_channel_total, is_error=_is_api_error, max_pages=max_pages)
+    if not opts.get("channel_source") and selectors["channel_source"] == "domestic_store" and not _first_list(channel):
+        global_chan = collect_detail_pages(_safe_call, T_CHANNEL, {
+            "matchKeyword": enterprise, "source": "global_store",
+            "keywordType": keyword_type, "pageSize": page_size,
+        }, get_rows=_first_list, get_total=_channel_total, is_error=_is_api_error, max_pages=max_pages)
+        if _first_list(global_chan):
+            channel = global_chan
+            selectors["channel_source"] = "global_store"
+            fallback_notes.append("国内电商店铺渠道为空，已自动切换国内外网店口径（global_store）补采")
+    if fallback_notes:
+        selectors["fallback_notes"] = fallback_notes
+
+    # First step after MCP retrieval: deduplicate & detect anomalous prices
+    hygiene_audits: List[Dict[str, Any]] = []
+    if selectors["search_source"] == "overseas" and isinstance(search, dict):
+        search, s_aud = clean_goods_payload(search, dataset="海外商品检索", key_fields=("goodsName", "title", "name", "skuId"), price_fields=("price", "salePrice"))
+        hygiene_audits.append(s_aud)
+    profile, p_aud = clean_goods_payload(profile, dataset="企业商品明细", key_fields=("goodsName", "productName", "title", "name"), price_fields=("price", "salePrice", "goodsPrice"))
+    brand, b_aud = clean_goods_payload(brand, dataset="品牌明细", key_fields=("brandName", "name", "brand"))
+    channel, c_aud = clean_goods_payload(channel, dataset="渠道店铺明细", key_fields=("shopName", "storeName", "platform", "url"))
+    hygiene_audits.extend([p_aud, b_aud, c_aud])
 
     subject = build_subject(raw, resolved, keyword_type)
     core = build_core_analysis(search, profile, brand, None, channel, None, selectors)
@@ -775,7 +855,18 @@ def build_payload(raw: str, keyword_type: str, opts: Mapping[str, Any]) -> Dict[
     else:
         pagination_sources["企业商品明细"] = profile
     pagination_sources["渠道明细"] = channel
-    return attach_pagination(_assemble(subject, core, metrics, dry_run=False, selectors=selectors), pagination_sources)
+    report = attach_pagination(_assemble(subject, core, metrics, dry_run=False, selectors=selectors), pagination_sources)
+    deep_probe = bool(opts.get("deep_probe", False))
+    probe_top = int(opts.get("probe_top", 10))
+    model = build_goods_catalog_model(report, dry_run=False)
+    report["core_analysis"]["goods_catalog"] = model
+    probe_res = probe_goods_cross(enterprise) if (deep_probe and probe_top > 0) else None
+    report["core_analysis"]["goods_forensics"] = analyze_goods_forensics(
+        model, cross_probe=probe_res, deep_probe_enabled=deep_probe,
+    )
+    report.setdefault("data_source", {})["data_hygiene"] = summarize_hygiene(hygiene_audits)
+    report["data_source"]["enabled_modules"] = {"deep_probe_enabled": deep_probe}
+    return synthesize_goods_conclusions(report)
 
 def _derive_core_metrics(metrics: List[Dict[str, Any]], core: Mapping[str, Any]) -> List[Dict[str, Any]]:
     """Derive additional metrics from core analysis sections."""
@@ -837,11 +928,15 @@ def main() -> None:
     parser.add_argument("--output", help="输出 JSON 路径；省略则打印到 stdout")
     parser.add_argument("--report-output", help="同时输出 HTML 报告（.html）与 Markdown 报告（.md）")
     parser.add_argument("--pdf-output", help="额外输出 PDF 报告（.pdf）；需要 Playwright + Chromium")
+    parser.add_argument("--probe-top", type=int, default=10, help="L4跨商标与专利IP护城河穿透上限（默认10）")
+    parser.add_argument("--no-deep-probe", action="store_true", help="关闭L4跨商标与专利护城河核验（交付物中直接隐藏L4板块）")
+    parser.add_argument("--no-deliverables", action="store_true", help="跳过生成商品选品 Excel 台账与看板 HTML")
     args = parser.parse_args()
 
     if args.max_pages < 1:
         raise SystemExit("--max-pages 必须为正整数")
 
+    deep_on = not args.no_deep_probe
     opts = {
         "source": args.source,
         "profile_source": args.profile_source,
@@ -854,20 +949,31 @@ def main() -> None:
         "shop_id": args.shop_id,
         "page_size": args.page_size,
         "max_pages": args.max_pages,
+        "deep_probe": deep_on,
+        "probe_top": max(0, args.probe_top),
     }
 
     if args.dry_run:
-        payload = build_dry_run_payload(args.enterprise, args.keyword_type)
+        payload = build_dry_run_payload(args.enterprise, args.keyword_type, deep_probe=deep_on)
     else:
         payload = build_payload(args.enterprise, args.keyword_type, opts)
 
     payload = prepare_draft(payload)
 
+    if not args.no_deliverables:
+        deliv_dir = None
+        if args.report_output:
+            deliv_dir = pathlib.Path(args.report_output).expanduser().parent
+        elif args.output:
+            deliv_dir = pathlib.Path(args.output).expanduser().parent
+        if deliv_dir is not None:
+            generate_deliverables(payload, deliv_dir)
+
     if args.output:
         out = pathlib.Path(args.output).expanduser()
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json_dumps(payload, pretty=True), encoding="utf-8")
-        print_json({"ok": True, "json": str(out), "dry_run": args.dry_run})
+        print_json({"ok": True, "json": str(out), "dry_run": args.dry_run, "deliverables": payload.get("deliverables", [])})
     else:
         print_json(payload)
 

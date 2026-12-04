@@ -156,6 +156,19 @@ python scripts/compose_report.py \
 
 HTML 打开时先显示生成期内嵌的静态 SVG 图表，无需 JavaScript；允许 JavaScript 时再以 ECharts 增强 tooltip、图例等交互，交互失败仍保留静态图表。静态优先渲染不保证会剥离 SVG / 图片或只展示 HTML 源码的平台能显示图表。
 
+<!-- DOMAIN_DELIVERABLES_README_DOC -->
+### 领域原生交付物（Multi-Format Deliverables）
+
+除标准 `report.html` / `report.md` / `report.json` 外，默认还在同一输出目录自动生成贴合本领域工作流的高价值交付件：
+
+| 文件 | 说明 |
+| --- | --- |
+| `商品选品与价格台账_<主体>.xlsx` | 4-Sheet 选品台账（选品总览与KPI / 商品SKU与价格台账 / 品牌矩阵分析 / 渠道店铺分布） |
+| `商品选品与渠道看板_<主体>.html` | 纯离线交互商品选品与价格带看板（渠道/价格分布 + SKU 筛选 + 静态 `<svg>` 保底），零外部 CDN |
+
+- 依赖扩展：`openpyxl`；可在命令行附加 `--no-deliverables` 仅输出基础 HTML/MD/JSON。
+- **核验与边界**：仅统计本次采样的商品 SKU 与显式价格字段，禁止从局部 SKU 样本价格带外推全品类 GMV 或市场份额。
+
 ### 重渲染已有 JSON
 
 不重新调用 MCP，直接从已有 JSON 重渲染：

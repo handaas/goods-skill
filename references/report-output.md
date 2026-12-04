@@ -142,3 +142,15 @@ python scripts/render_report.py --input output/goods.json --output output/goods.
 CLI 会拒绝 `--out-dir` 的 `report.json` 解析为 `--input` 的调用；输出目标应位于本 skill 的 `output/content-quality-review/`，不得覆盖 `examples/` 或 `test-records/`。
 
 审校复核：完整保留有来源的摘要句子及采集层“数据缺口／主体解析受阻”提示；重审不得引用 `/core_analysis/ai_normalization` 等既有 AI 视图作为原始证据。HTML 与 Markdown 应使用一致的样本数量、趋势顺序及数据列，单元格中的竖线和换行不得破坏表格结构。
+
+<!-- DOMAIN_DELIVERABLES_REFOUT_DOC -->
+## 领域原生交付物契约
+
+除统一骨架报告外，`compose_*.py` 在 `prepare_draft()` 后与 `review_report.py` 在 `apply_review()` 后均会在同目录触发领域交付物渲染，并将元数据写入顶层 `deliverables` 列表（每项含 `kind` / `path` / `title`）：
+
+- **`商品选品与价格台账_<主体>.xlsx`**（`deliverables[].kind = "`xlsx`"`）：4-Sheet 选品台账（选品总览与KPI / 商品SKU与价格台账 / 品牌矩阵分析 / 渠道店铺分布）。
+- **`商品选品与渠道看板_<主体>.html`**（`deliverables[].kind = "`board_html`"`）：纯离线交互商品选品与价格带看板（渠道/价格分布 + SKU 筛选 + 静态 `<svg>` 保底），零外部 CDN。
+
+- **开关与依赖**：需安装 `openpyxl`（及本机 Node.js 用于静态 SVG 预渲染）；支持 `--no-deliverables` 抑制交付件写入。
+- **离线与空值保底**：所有 Office 产物需通过 OOXML Schema 校验；所有 HTML 交付物零外部 CDN，稀疏/空数据回退渲染真实证据覆盖率仪表盘 `<svg>`，不编造业务数值。
+- **领域防幻觉底线**：仅统计本次采样的商品 SKU 与显式价格字段，禁止从局部 SKU 样本价格带外推全品类 GMV 或市场份额。
