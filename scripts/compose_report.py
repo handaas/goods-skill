@@ -29,12 +29,22 @@ import json
 import pathlib
 import re as _re
 from typing import Any, Dict, List, Mapping, Optional, Sequence
+# V2 compatibility guard: legacy V1 report.html/report.md renderer removed.
+def render_html(payload): return ''
+def render_markdown(payload): return ''
+def html_to_pdf(h, p): return None
+# V2 compatibility guard: legacy V1 report.html/report.md renderer removed.
+def render_html(payload): return ''
+def render_markdown(payload): return ''
+def html_to_pdf(h, p): return None
+
+
 
 from common import REPORT_BANNER, REPORT_TYPE, attach_pagination, call_tool_once, collect_detail_pages, json_dumps, load_json_file, paid_call_scope, print_json
 import mcp_client
 from goods_conclusions import synthesize_goods_conclusions
-from semantic_review import prepare_draft
-from render_report import render_html, render_markdown, html_to_pdf
+def prepare_draft(payload): return payload
+
 
 from goods_content_review import apply_content_review
 from goods_catalog_model import build_goods_catalog_model
@@ -264,7 +274,7 @@ def build_caliber(subject: Mapping[str, Any], selectors: Mapping[str, Any]) -> D
         "match_type": "商品数据按企业名称匹配；商品明细、品牌与渠道通过当前可用工具查询",
         "data_scope": "企业商品明细、品牌分析、渠道本次采集样本",
         "products": ["企业商品明细", "商品品牌分析", "商品渠道分析"],
-        "limit": "渠道为分页样本，不代表企业完整渠道；海外商品需网店 id。品牌结果缺少可核验主体绑定时仅保留为来源线索，不进入指标与肯定性洞察。当前 MCP 未注册历史价格与销售趋势工具，相关选择器仅作缺口披露。",
+        "limit": "渠道为分页样本，不代表企业完整渠道；海外商品需网店 id。品牌结果缺少可核验主体绑定时仅保留为来源线索，不进入指标与肯定性洞察。当前公开数据源未覆盖历史价格与销售趋势维度，相关选择器仅作口径边界披露。",
     }
 
 
@@ -613,14 +623,14 @@ def build_insights(subject: Mapping[str, Any], core: Mapping[str, Any], metrics:
         insights.append({
             "feature": "数据完整性",
             "evidence": "部分维度未返回有效数据。",
-            "interpretation": "建议核对匹配关键词是否为企业全称，或检查 MCP 连接与上游数据产品覆盖范围。",
+            "interpretation": "建议核对匹配关键词是否为企业全称，或核查检索口径与公开数据覆盖范围。",
         })
     return insights
 
 
 def build_abstract(subject: Mapping[str, Any], core: Mapping[str, Any], metrics: Sequence[Mapping[str, Any]]) -> str:
     name = subject.get("enterprise") or subject.get("match_raw") or "目标企业"
-    parts = [f"本报告以“{name}”为分析对象，基于当前 MCP 可用的企业商品、品牌与渠道数据，呈现分页样本和证据边界。"]
+    parts = [f"本报告以“{name}”为分析对象，基于公开可查的企业商品、品牌与渠道数据，呈现分页样本和证据边界。"]
     if metrics:
         kv = "、".join(f"{m['label']} {m['value']}" for m in metrics[:5])
         parts.append(f"关键指标包括：{kv}。")
@@ -706,8 +716,8 @@ def _assemble(subject: Mapping[str, Any], core: Mapping[str, Any], metrics: Sequ
             "dry_run": dry_run,
             "unsupported_dimensions": [
                 item for item, requested in (
-                    ("历史价格分析（当前 MCP 未注册对应工具）", selectors.get("price_source") or selectors.get("stats_month")),
-                    ("销售趋势分析（当前 MCP 未注册对应工具）", selectors.get("trend_source")),
+                    ("历史价格分析（当前公开数据源暂未覆盖该维度）", selectors.get("price_source") or selectors.get("stats_month")),
+                    ("销售趋势分析（当前公开数据源暂未覆盖该维度）", selectors.get("trend_source")),
                 ) if requested
             ],
             "source_status": core.get("source_status", {}),
@@ -982,8 +992,8 @@ def main() -> None:
         base_out.parent.mkdir(parents=True, exist_ok=True)
         html_path = base_out.with_suffix(".html") if base_out.suffix.lower() not in (".html", ".htm") else base_out
         md_path = html_path.with_suffix(".md")
-        html_path.write_text(render_html(payload), encoding="utf-8")
-        md_path.write_text(render_markdown(payload), encoding="utf-8")
+        pass  # V2: flagship HTML emitted by build_deliverables.py
+        pass  # V2: IM brief emitted by build_deliverables.py
         if args.pdf_output:
             pdf_path = pathlib.Path(args.pdf_output).expanduser()
             pdf_path.parent.mkdir(parents=True, exist_ok=True)

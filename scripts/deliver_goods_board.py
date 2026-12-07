@@ -126,7 +126,7 @@ def render_goods_board_html(payload: Mapping[str, Any]) -> str:
     opts_html = '<option value="">全部来源</option>' + "".join(f'<option value="{_esc(s)}">{_esc(s)}</option>' for s in srcs)
     hygiene_html = (
         f'<div class="notice" style="border-left-color:#0284c7;background:var(--badge);color:var(--badge-fg);">'
-        f'<strong>MCP 回数质检与清洗：</strong>{_esc(hygiene.get("summary_text"))}</div>'
+        f'<strong>数据问题发现以及处理方式：</strong>{_esc(hygiene.get("summary_text"))}</div>'
         if hygiene.get("summary_text") else ""
     )
     findings = [f for f in (forensics.get("findings") or []) if isinstance(f, Mapping)]
@@ -144,7 +144,7 @@ def render_goods_board_html(payload: Mapping[str, Any]) -> str:
                 f'<tr><td><strong>{_esc(c.get("核验维度"))}</strong></td><td><code>{_esc(c.get("来源MCP"))}</code></td><td>{_esc(c.get("核查结果"))}</td><td><span class="badge">{_esc(c.get("关注级别"))}</span></td></tr>'
                 for c in cross_rows
             )
-            c_tbl = f'<div class="panel-title" style="margin-top:14px;">跨 MCP 商标与专利自主护城河核验</div><table><thead><tr><th>核验维度</th><th>来源 MCP</th><th>核查结果</th><th>关注级别</th></tr></thead><tbody>{c_tr}</tbody></table>'
+            c_tbl = f'<div class="panel-title" style="margin-top:14px;">商标与专利自主护城河交叉核验</div><table><thead><tr><th>核验维度</th><th>数据来源</th><th>核查结果</th><th>关注级别</th></tr></thead><tbody>{c_tr}</tbody></table>'
         forensics_html = (
             '<div class="card"><div class="panel-title">商品价格带离散与品牌归属穿透研判</div>'
             f'<table><thead><tr><th>层级</th><th>研判主题</th><th>关注级别</th><th>客观事实依据</th><th>选品建议</th></tr></thead><tbody>{f_tr}</tbody></table>'

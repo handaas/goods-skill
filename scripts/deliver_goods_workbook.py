@@ -203,10 +203,10 @@ def build_goods_workbook(payload: Mapping[str, Any], output_path: str | pathlib.
             wrap_cols={2, 4, 5}, center_cols={1, 3},
         )
         if deep_on and cross_rows:
-            ws5.cell(r5, 1, "跨 MCP 商标与专利自主护城河核验").font = _SEC_FONT
+            ws5.cell(r5, 1, "商标与专利自主护城河交叉核验").font = _SEC_FONT
             _table(
                 ws5, r5 + 1,
-                ["核验维度", "来源 MCP", "核查结果", "关注级别"],
+                ["核验维度", "数据来源", "核查结果", "关注级别"],
                 [[c.get("核验维度"), c.get("来源MCP"), c.get("核查结果"), c.get("关注级别")] for c in cross_rows],
                 [28, 28, 52, 14],
                 wrap_cols={1, 3}, center_cols={4},

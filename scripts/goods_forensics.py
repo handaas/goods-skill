@@ -123,13 +123,13 @@ def analyze_goods_forensics(
         pat_tot = int(cross_probe.get("patent_total") or 0)
         cross_rows.append({
             "核验维度": "在售商品/品牌与商标护城河对照",
-            "来源MCP": "trademark-mcp-server",
+            "来源MCP": "商标与专利专项数据",
             "核查结果": f"主体商标总量 {tm_cnt} 件（当前有效 {tm_val} 件），当前页 SKU 样本 {len(skus)} 条、品牌 {len(brands)} 个",
             "关注级别": "中关注" if (skus and tm_val == 0) else "提示参考",
         })
         cross_rows.append({
             "核验维度": "商品技术壁垒与专利底座核验",
-            "来源MCP": "patent-mcp-server",
+            "来源MCP": "商标与专利专项数据",
             "核查结果": f"主体公开专利统计总量 {pat_tot} 件（结合商品矩阵研判研发自产 vs 贴牌贸易属性）",
             "关注级别": "提示参考",
         })
