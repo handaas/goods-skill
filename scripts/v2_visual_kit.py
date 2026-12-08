@@ -17,7 +17,7 @@ DOMAIN_REF_BASIS = '公开零售与电商平台商品 SKU 明细、价格带分�
 BRIEF_PREFIX = '商品价格带速报'
 LAYOUT_MODE = 'standard'
 
-DOMAIN_GLOSSARY: List[Tuple[str, str]] = [('零售 → 电商自动回退', '当标准商超条码零售商品稀疏时，自动补充电商平台商品 SKU 通道，确保科技/消费品牌不断档。'), ('价格带离散度', '统计核心 SKU 价格中位数、四分位区间及高低端分布，识别产品走量价格带与高端溢价能力。'), ('异常标价清洗', '自动拦截 0 元、999999 元等占位引流价与重复 SKU，避免拉偏平均定价分析。'), ('品牌归属与矩阵', '区分主品牌核心单品、子品牌及联名/配件 SKU，清晰还原真实产品线布局。'), ('L4 知识产权护城河', '交叉核验主力商品的商标布局与外观/发明专利支撑，评估品牌防仿冒与溢价能力。'), ('促销价波动边界', '公开抓价反映采样时点挂牌/活动价，大促期间满减折后价请结合实时监测核对。')]
+DOMAIN_GLOSSARY: List[Tuple[str, str]] = [('零售 → 电商自动回退', '当标准商超条码零售商品稀疏时，自动补充电商平台商品 SKU 通道，确保科技/消费品牌不断档。'), ('价格带离散度', '统计核心 SKU 价格中位数、四分位区间及高低端分布，识别产品走量价格带与高端溢价能力。'), ('异常标价清洗', '自动拦截 0 元、999999 元等占位引流价与重复 SKU，避免拉偏平均定价分析。'), ('品牌归属与矩阵', '区分主品牌核心单品、子品牌及联名/配件 SKU，清晰还原真实产品线布局。'), ('知识产权护城河', '核验主力商品的商标布局与外观/发明专利支撑，评估品牌防仿冒与溢价能力。'), ('促销价波动边界', '公开抓价反映采样时点挂牌/活动价，大促期间满减折后价请结合实时监测核对。')]
 
 _LEGACY_COPY_REPLACEMENTS: Tuple[Tuple[str, str], ...] = (
     (
@@ -132,7 +132,7 @@ _HL_PATTERN = re.compile(
     r"人工核实|原件核验|现场验厂|补充核查|签署CP|提前续证|专利FTO|供应商入库|技术标前置对接|联合体投标|备选二供|降本替代|精准破冰|扩样复核|重点跟进|对标突破"
     r")"
     r"|(?P<num>"
-    r"(?:CR\d|P[012](?:/P[012])?|L[1-4](?:\s*[–-]\s*L?[1-4])?|T[1-4]|Q[1-4]|Top\s*\d+)(?:\s*[≈约]\s*\d+(?:\.\d+)?%?)?"
+    r"(?<![A-Za-z0-9-])(?:CR\d|P[012](?:/P[012])?|L[1-4](?:\s*[–-]\s*L?[1-4])?|T[1-4]|Q[1-4]|Top\s*\d+)(?![A-Za-z0-9:])(?:\s*[≈约]\s*\d+(?:\.\d+)?%?)?"
     r"|\d{4}-\d{2}-\d{2}(?:\s*[至–-]\s*\d{4}-\d{2}-\d{2})?"
     r"|\d{4}\s*[–-]\s*\d{4}"
     r"|\d{4}\s*年"
@@ -585,7 +585,7 @@ def _render_top_v2_blocks(payload: Mapping[str, Any]) -> Tuple[str, str]:
         '</div><span class="v2-badge">阅读说明与术语表</span></div>'
         f'<div class="bv-gloss-grid">{gloss_items}</div>'
         '</section>'
-        f'<footer class="v2-print-footer">{_esc(target)} · {_esc(DOMAIN_NAME)}（V2 旗舰出版级打印视图） · 生成日期 {_esc(gen_at)}</footer>'
+        f'<footer class="v2-print-footer">{_esc(target)} · {_esc(DOMAIN_NAME)}（A4 打印视图） · 生成日期 {_esc(gen_at)}</footer>'
     )
     return exec_html + cal_html + issues_html, bottom_html
 
@@ -705,7 +705,7 @@ def render_domain_brief_md(payload: Mapping[str, Any]) -> str:
     lines.extend([
         "",
         "---",
-        f"注：完整交互式筛选看板、矢量图表与可编辑 Office 台账请查看同目录 `.html` 旗舰看板、`.pdf` 与 `.xlsx`/`.docx`/`.pptx` 文件（生成日期：{str(ds.get('generated_at') or '')[:10] or '-'}）。",
+        f"注：完整交互式筛选看板、矢量图表与可编辑 Office 台账请查看同目录 `.html` 交互看板、`.pdf` 与 `.xlsx`/`.docx`/`.pptx` 文件（生成日期：{str(ds.get('generated_at') or '')[:10] or '-'}）。",
     ])
     return "\n".join(lines).rstrip() + "\n"
 

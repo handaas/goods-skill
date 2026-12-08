@@ -28,7 +28,7 @@ import datetime as dt
 import json
 import pathlib
 import re as _re
-from typing import Any, Dict, List, Mapping, Optional, Sequence
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 # V2 compatibility guard: legacy V1 report.html/report.md renderer removed.
 def render_html(payload): return ''
 def render_markdown(payload): return ''
@@ -57,6 +57,7 @@ from deliver_goods_board import write_goods_board_html
 SAMPLE_PATH = pathlib.Path(__file__).resolve().parent.parent / "assets" / "report.example.json"
 
 # Goods MCP tools.
+T_ENT_SEARCH = "goods_enterprise_search"
 T_SEARCH = "goods_search"
 T_ENTERPRISE_PRODUCTS = "goods_enterprise_products"
 T_OVERSEAS_PRODUCTS = "goods_overseas_store_products"
@@ -70,7 +71,7 @@ def _safe_filename(name: str) -> str:
 
 
 def generate_deliverables(payload: Dict[str, Any], out_dir: pathlib.Path) -> List[Dict[str, str]]:
-    """Produce 4-Sheet Goods Selection Workbook (.xlsx) and Selection Board HTML."""
+    """Produce Goods Selection Workbook (.xlsx) and Selection Board HTML (Enterprise & Market Category modes)."""
     out_dir.mkdir(parents=True, exist_ok=True)
     subject = payload.get("subject") or {}
     core = payload.setdefault("core_analysis", {})
@@ -78,14 +79,23 @@ def generate_deliverables(payload: Dict[str, Any], out_dir: pathlib.Path) -> Lis
         core["goods_catalog"] = build_goods_catalog_model(
             payload, dry_run=bool((payload.get("data_source") or {}).get("dry_run"))
         )
-    safe_name = _safe_filename(str(subject.get("enterprise") or subject.get("match_raw") or "目标企业"))
-    xlsx_path = out_dir / f"商品选品与价格台账_{safe_name}.xlsx"
-    html_path = out_dir / f"商品选品与渠道看板_{safe_name}.html"
+    is_market = subject.get("mode") == "market_category"
+    safe_name = _safe_filename(str(subject.get("enterprise") or subject.get("keywords") or subject.get("match_raw") or ("品类选品" if is_market else "目标企业")))
+    if is_market:
+        xlsx_path = out_dir / f"品类价格带与选品台账_{safe_name}.xlsx"
+        html_path = out_dir / f"品类价格带与选品看板_{safe_name}.html"
+        xlsx_title = "品类价格带与选品台账（Excel）"
+        html_title = "品类价格带与选品分析看板（HTML）"
+    else:
+        xlsx_path = out_dir / f"商品选品与价格台账_{safe_name}.xlsx"
+        html_path = out_dir / f"商品选品与渠道看板_{safe_name}.html"
+        xlsx_title = "商品选品与价格台账（Excel）"
+        html_title = "商品选品与渠道价格带看板（HTML）"
     build_goods_workbook(payload, xlsx_path)
     write_goods_board_html(payload, html_path)
     deliverables = [
-        {"kind": "xlsx", "title": "商品选品与价格台账（4-Sheet Excel）", "path": str(xlsx_path)},
-        {"kind": "board_html", "title": "商品选品与渠道价格带看板（HTML）", "path": str(html_path)},
+        {"kind": "xlsx", "title": xlsx_title, "path": str(xlsx_path)},
+        {"kind": "board_html", "title": html_title, "path": str(html_path)},
     ]
     payload["deliverables"] = deliverables
     return deliverables
@@ -758,6 +768,496 @@ def _selected_products(selectors: Mapping[str, Any]) -> List[Dict[str, str]]:
     return products
 
 
+def _keyword_match_tokens(keyword: str) -> List[str]:
+    kw = (keyword or "").strip()
+    if not kw:
+        return []
+    tokens: List[str] = [kw.lower()]
+    for part in _re.split(r"[\s/、,，;；+]+", kw):
+        p = part.strip().lower()
+        if len(p) >= 2 and p not in tokens:
+            tokens.append(p)
+    # For 3+ char Chinese compounds like 咖啡机 / 扫地机器人, also include leading 2-char stem
+    if len(kw) >= 3 and all("\u4e00" <= ch <= "\u9fff" for ch in kw):
+        stem = kw[:2].lower()
+        if stem not in tokens:
+            tokens.append(stem)
+    return tokens
+
+
+def _extract_gpc_label(item: Mapping[str, Any]) -> str:
+    gpc_list = item.get("commodityGPCPathList")
+    if isinstance(gpc_list, list) and gpc_list and isinstance(gpc_list[0], Mapping):
+        g = gpc_list[0]
+        parts = [
+            _text(g.get("GPCSecondClassName")),
+            _text(g.get("GPCThirdClassName")),
+            _text(g.get("GPCFourthClassName")),
+        ]
+        parts = [p for p in parts if p and p != "-"]
+        if parts:
+            return " / ".join(parts[-2:])
+    return "-"
+
+
+def _market_query_label(keyword: str, platform: Optional[str], category: Optional[str], sales_level: Optional[str]) -> str:
+    bits = [keyword.strip()]
+    if platform:
+        bits.append(platform.strip())
+    if category:
+        bits.append(category.strip())
+    if sales_level:
+        bits.append(sales_level.strip())
+    return "·".join(bits)
+
+
+def _assemble_market_category_report(
+    *,
+    keyword: str,
+    platform: Optional[str],
+    category: Optional[str],
+    sales_level: Optional[str],
+    retail_total: Optional[int],
+    retail_items: List[Dict[str, Any]],
+    priced_items: List[Dict[str, Any]],
+    overseas_stores: List[Dict[str, Any]],
+    domestic_stores: List[Dict[str, Any]],
+    retail_raw_for_pagination: Mapping[str, Any],
+    data_hygiene: Dict[str, Any],
+    dry_run: bool,
+) -> Dict[str, Any]:
+    from collections import Counter
+
+    query_label = _market_query_label(keyword, platform, category, sales_level)
+    subject = {
+        "mode": "market_category",
+        "enterprise": query_label,
+        "keywords": query_label,
+        "keyword": keyword.strip(),
+        "matchKeyword": keyword.strip(),
+        "keywordType": "market_category",
+        "match_raw": query_label,
+        "platform": platform,
+        "category": category,
+        "sales_level": sales_level,
+        "resolved": True,
+        "resolve_reason": "市场品类价格带与选品分析模式",
+    }
+
+    # Brand aggregation from retail catalog + priced items
+    brand_counter: Counter[str] = Counter()
+    brand_ent_map: Dict[str, str] = {}
+    brand_gpc_map: Dict[str, List[str]] = {}
+    ent_brand_hint: Dict[str, str] = {}
+    ent_gpc_hint: Dict[str, str] = {}
+
+    for item in retail_items:
+        b = _text(item.get("commodityBrand"))
+        ent = _text(item.get("entName"))
+        gpc = _extract_gpc_label(item)
+        if ent and ent != "-":
+            if b and b != "-" and ent not in ent_brand_hint:
+                ent_brand_hint[ent] = b
+            if gpc != "-" and ent not in ent_gpc_hint:
+                ent_gpc_hint[ent] = gpc
+        if b and b != "-":
+            brand_counter[b] += 1
+            if ent and ent != "-" and b not in brand_ent_map:
+                brand_ent_map[b] = ent
+            if gpc != "-":
+                brand_gpc_map.setdefault(b, [])
+                if gpc not in brand_gpc_map[b]:
+                    brand_gpc_map[b].append(gpc)
+
+    tot_brand_hits = sum(brand_counter.values())
+    brand_rows: List[Dict[str, Any]] = [
+        {
+            "品牌名称": b_name,
+            "商品数": str(cnt),
+            "样本占比": f"{cnt / tot_brand_hits * 100:.1f}%" if tot_brand_hits else "-",
+            "关联企业": brand_ent_map.get(b_name, "-"),
+            "主营产品": "、".join(brand_gpc_map.get(b_name, [])[:2]) or keyword.strip(),
+        }
+        for b_name, cnt in brand_counter.most_common(15)
+    ]
+
+    # Combine up to 50 SKUs: priced ecommerce SKUs first, then retail catalog SKUs (deduplicated by name+brand/ent/barcode)
+    sku_rows: List[Dict[str, Any]] = []
+    seen_keys: set[Tuple[str, ...]] = set()
+    for p_item in priced_items:
+        nm = _text(p_item.get("goodsName") or p_item.get("productName") or p_item.get("name"))
+        if not nm:
+            continue
+        ent = _text(p_item.get("_enterprise") or p_item.get("entName")) or "-"
+        price_txt = _goods_price_text(p_item.get("goodsPrice") if p_item.get("goodsPrice") is not None else p_item.get("price"))
+        dedup_key = ("p", nm.lower()[:40], ent.lower()[:16], price_txt)
+        if dedup_key in seen_keys:
+            continue
+        seen_keys.add(dedup_key)
+        brand_nm = _text(p_item.get("commodityBrand")) or ent_brand_hint.get(ent, "-")
+        gpc_lbl = _text(p_item.get("_gpc")) or ent_gpc_hint.get(ent, keyword.strip())
+        raw_src = _text(p_item.get("goodsSource") or p_item.get("eshopSource") or p_item.get("source"))
+        src_lbl = "国内电商标价" if raw_src in ("", "-", "ecommerce_product") else raw_src
+        sku_rows.append({
+            "商品名称": nm,
+            "品牌": brand_nm or "-",
+            "所属企业": ent,
+            "价格": price_txt,
+            "品类/GPC": gpc_lbl,
+            "来源": src_lbl,
+            "上架日期": _text(p_item.get("commodityListedDate")) or "-",
+            "商品条码": _text(p_item.get("commodityCode")) or "-",
+        })
+        if len(sku_rows) >= 35:
+            break
+
+    for r_item in retail_items:
+        if len(sku_rows) >= 50:
+            break
+        nm = _text(r_item.get("commodityName") or r_item.get("goodsName") or r_item.get("name"))
+        if not nm:
+            continue
+        brand_val = _text(r_item.get("commodityBrand")) or "-"
+        ent_val = _text(r_item.get("entName")) or "-"
+        barcode_val = _text(r_item.get("commodityCode")) or "-"
+        dedup_key = ("r", barcode_val.lower()) if barcode_val != "-" else ("r", nm.lower()[:40], brand_val.lower(), ent_val.lower()[:16])
+        if dedup_key in seen_keys:
+            continue
+        seen_keys.add(dedup_key)
+        sku_rows.append({
+            "商品名称": nm,
+            "品牌": brand_val,
+            "所属企业": ent_val,
+            "价格": _goods_price_text(r_item.get("goodsPrice") or r_item.get("price")) if (r_item.get("goodsPrice") or r_item.get("price")) else "-",
+            "品类/GPC": _extract_gpc_label(r_item),
+            "来源": "零售商品目录",
+            "上架日期": _text(r_item.get("commodityListedDate")) or "-",
+            "商品条码": barcode_val,
+        })
+
+    # Combine domestic stores + overseas stores into channel_analysis
+    channel_rows: List[Dict[str, Any]] = []
+    seen_shops: set[str] = set()
+    plat_filter = (platform or "").strip().lower()
+
+    for ds_item in domestic_stores:
+        sname = _text(ds_item.get("ecShopName") or ds_item.get("eshopName") or ds_item.get("shopName"))
+        plat = _text(ds_item.get("ecSource") or ds_item.get("eshopSource") or ds_item.get("platform")) or "国内电商"
+        if not sname or sname in seen_shops:
+            continue
+        if plat_filter and plat_filter not in plat.lower():
+            continue
+        seen_shops.add(sname)
+        channel_rows.append({
+            "店铺名称": sname,
+            "平台": plat,
+            "开店时间": _text(ds_item.get("ecShopFoundTime")) or "-",
+            "店铺链接": _text(ds_item.get("ecShopUrl") or ds_item.get("_enterprise")) or "-",
+            "在售关键词数": str(len(ds_item.get("ecShopProducts") or [])) if isinstance(ds_item.get("ecShopProducts"), list) else "-",
+        })
+
+    for ov_item in overseas_stores:
+        sname = _text(ov_item.get("eshopName") or ov_item.get("shopName"))
+        plat = _text(ov_item.get("eshopPlatform") or ov_item.get("eshopSource")) or "跨境电商"
+        if not sname or sname in seen_shops:
+            continue
+        if plat_filter and plat_filter not in plat.lower():
+            continue
+        seen_shops.add(sname)
+        channel_rows.append({
+            "店铺名称": sname,
+            "平台": plat,
+            "开店时间": _text(ov_item.get("eshopSiteName")) or "-",
+            "店铺链接": _text(ov_item.get("seller")) or "-",
+            "在售关键词数": _text(ov_item.get("productCount")) or "-",
+        })
+
+    # Profile summary KV
+    priced_vals = [v for v in (_goods_price_value(r.get("价格")) for r in sku_rows) if v is not None and v > 0]
+    profile_kv: Dict[str, Any] = {
+        "品类检索关键词": keyword.strip(),
+        "品类零售商品总量": f"{retail_total:,}" if retail_total is not None else str(len(retail_items)),
+        "纳入分析SKU样本": f"{len(sku_rows)} 条（含标价 {len(priced_vals)} 条）",
+        "识别活跃品牌数": f"{len(brand_rows)} 个",
+        "渠道店铺样本": f"{len(channel_rows)} 家",
+    }
+    if priced_vals:
+        profile_kv["样本价格区间"] = f"¥{min(priced_vals):,.0f}~¥{max(priced_vals):,.0f}"
+        profile_kv["样本均价"] = f"¥{sum(priced_vals) / len(priced_vals):,.1f}"
+
+    sections = [
+        {"key": "product_profile", "title": "品类市场概况", "kind": "kv"},
+        {"key": "brand_analysis", "title": "头部品牌份额", "kind": "bar"},
+        {"key": "channel_analysis", "title": "平台与渠道分布", "kind": "table"},
+        {"key": "search_records", "title": "商品SKU与价格台账", "kind": "table"},
+    ]
+    core: Dict[str, Any] = {
+        "sections": sections,
+        "product_profile": profile_kv,
+        "brand_analysis": brand_rows,
+        "brand_evidence_status": "market_catalog",
+        "price_analysis": [],
+        "channel_analysis": channel_rows,
+        "sales_trend": [],
+        "search_records": sku_rows,
+        "source_status": {
+            "search": "success" if retail_items else "empty",
+            "enterprise_products": "success" if priced_items else "empty",
+            "channel": "success" if channel_rows else "empty",
+        },
+    }
+
+    gen_at = dt.datetime.now().astimezone().isoformat(timespec="seconds")
+    temp_report = {
+        "subject": subject,
+        "core_analysis": core,
+        "metrics": [],
+        "insights": [],
+        "data_source": {"generated_at": gen_at, "dry_run": dry_run},
+    }
+    model = build_goods_catalog_model(temp_report, dry_run=dry_run)
+    core["goods_catalog"] = model
+    forensics = analyze_goods_forensics(model, cross_probe=None, deep_probe_enabled=False)
+    core["goods_forensics"] = forensics
+
+    metrics = list(model.get("kpis") or [])
+    pop = sum(1 for s in sections if bool(core.get(s["key"])))
+    quality_report = {
+        "total_sections": len(sections),
+        "populated_sections": pop,
+        "empty_sections": len(sections) - pop,
+        "coverage_pct": round(pop / max(1, len(sections)) * 100),
+    }
+
+    pq = model.get("price_quartiles") or {}
+    pq_txt = (
+        f"有效标价样本 {pq['n']} 条，价格中位数 ¥{pq['median']:,.0f}，主流四分位区间 ¥{pq['p25']:,.0f}–¥{pq['p75']:,.0f}（均价 ¥{pq['mean']:,.0f}）。"
+        if pq
+        else "当前样本以零售目录信息为主，暂未采集到足够有效标价记录。"
+    )
+    abstract = (
+        f"本报告围绕市场品类「{query_label}」开展价格带与选品分析，零售商品库匹配总量 "
+        f"{retail_total if retail_total is not None else len(retail_items):,} 条，纳入分析 SKU 样本 {len(sku_rows)} 条，"
+        f"识别活跃品牌 {len(brand_rows)} 个、覆盖平台渠道 {len(model.get('platform_dist') or [])} 个。{pq_txt}"
+    )
+
+    products_used = [
+        {"name": "零售商品检索", "product_id": "6a609f509d30d4fcc00ccff5"},
+        {"name": "企业电商商品标价抽样", "product_id": "66c33eff3c0917a9a02feb9d"},
+        {"name": "渠道与网店检索", "product_id": "66c702b725f04ab44cd24c83"},
+    ]
+    if overseas_stores:
+        products_used.append({"name": "海外网店检索", "product_id": "66c9a954268e9d7292c1a9ab"})
+
+    report: Dict[str, Any] = {
+        "report_type": REPORT_TYPE,
+        "title": f"{query_label} · 市场品类价格带与选品分析报告",
+        "banner": REPORT_BANNER,
+        "subject": subject,
+        "abstract": abstract,
+        "summary": abstract,
+        "executive_summary": [abstract],
+        "metrics": metrics,
+        "caliber": {
+            "match_target": query_label,
+            "match_type": f"按商品品类关键词「{keyword.strip()}」检索公开零售商品目录、头部厂商电商标价及平台渠道样本",
+            "data_scope": f"品类零售商品目录样本（匹配总量 {retail_total if retail_total is not None else len(retail_items)} 条）、头部厂商电商标价抽样（{len(priced_vals)} 条有效标价）、头部品牌份额及平台店铺覆盖",
+            "products": [p["name"] for p in products_used],
+            "limit": "价格四分位（P25/中位价/P75/均价）基于当前有效标价样本计算，反映挂牌/采样现价快照，不等同全网实时成交 GMV 或大促折后价；品牌份额按采样 SKU 频次统计。",
+        },
+        "core_analysis": core,
+        "representative_records": sku_rows[:20],
+        "insights": [],
+        "data_source": {
+            "mcp_server": "goods-mcp-server",
+            "products": products_used,
+            "generated_at": gen_at,
+            "dry_run": dry_run,
+            "source_status": core["source_status"],
+            "quality_report": quality_report,
+            "data_hygiene": data_hygiene,
+            "enabled_modules": {"mode": "market_category", "deep_probe_enabled": False},
+        },
+    }
+    report = attach_pagination(report, {"品类零售商品检索": retail_raw_for_pagination})
+    return synthesize_goods_conclusions(report)
+
+
+def build_market_category_dry_run_payload(
+    keyword: str,
+    *,
+    platform: Optional[str] = None,
+    category: Optional[str] = None,
+    sales_level: Optional[str] = None,
+) -> Dict[str, Any]:
+    kw = (keyword or "智能咖啡机").strip()
+    retail_items = [
+        {"commodityName": f"轻享意式{kw} Pro（样例）", "commodityBrand": "星萃", "entName": "示例电器科技有限公司", "commodityCode": "0690000010001", "commodityListedDate": "2026-08-10", "commodityGPCPathList": [{"GPCThirdClassName": "食物和饮料制备器具", "GPCFourthClassName": f"{kw}整机"}]},
+        {"commodityName": f"便携胶囊{kw} Mini（样例）", "commodityBrand": "星萃", "entName": "示例电器科技有限公司", "commodityCode": "0690000010002", "commodityListedDate": "2026-07-05", "commodityGPCPathList": [{"GPCThirdClassName": "食物和饮料制备器具", "GPCFourthClassName": f"{kw}整机"}]},
+        {"commodityName": f"全自动商用{kw} S9（样例）", "commodityBrand": "云磨", "entName": "示例智能装备有限公司", "commodityCode": "0690000010003", "commodityListedDate": "2026-06-18", "commodityGPCPathList": [{"GPCThirdClassName": "食物和饮料制备器具", "GPCFourthClassName": f"商用{kw}"}]},
+        {"commodityName": f"滴滤美式{kw} 基础款（样例）", "commodityBrand": "简享", "entName": "示例生活电器有限公司", "commodityCode": "0690000010004", "commodityListedDate": "2026-05-02", "commodityGPCPathList": [{"GPCThirdClassName": "食物和饮料制备器具", "GPCFourthClassName": f"家用{kw}"}]},
+    ]
+    priced_items = [
+        {"goodsName": f"滴滤美式{kw} 入门款（样例）", "goodsPrice": "199.0元", "goodsSource": "天猫", "_enterprise": "示例生活电器有限公司"},
+        {"goodsName": f"便携胶囊{kw} Mini（样例）", "goodsPrice": "499.0元", "goodsSource": "京东", "_enterprise": "示例电器科技有限公司"},
+        {"goodsName": f"轻享意式{kw} 标准版（样例）", "goodsPrice": "899.0元", "goodsSource": "天猫", "_enterprise": "示例电器科技有限公司"},
+        {"goodsName": f"轻享意式{kw} Pro（样例）", "goodsPrice": "1680.0元", "goodsSource": "京东", "_enterprise": "示例电器科技有限公司"},
+        {"goodsName": f"全自动商用{kw} S9（样例）", "goodsPrice": "4580.0元", "goodsSource": "1688", "_enterprise": "示例智能装备有限公司"},
+    ]
+    dom_stores = [
+        {"ecShopName": "星萃官方旗舰店（样例）", "ecSource": platform or "天猫", "ecShopFoundTime": "2021-03-01", "ecShopUrl": "https://tmall.example/xc", "ecShopProducts": [kw, "磨豆机"]},
+        {"ecShopName": "云磨自营旗舰店（样例）", "ecSource": platform or "京东", "ecShopFoundTime": "2020-08-12", "ecShopUrl": "https://jd.example/ym", "ecShopProducts": [kw]},
+        {"ecShopName": "示例智能装备源头厂店（样例）", "ecSource": platform or "1688", "ecShopFoundTime": "2019-11-20", "ecShopUrl": "https://1688.example/sl", "ecShopProducts": [kw]},
+    ]
+    _, a1 = clean_goods_payload(priced_items, dataset="品类标价样本(样例)", key_fields=("goodsName",), price_fields=("goodsPrice",))
+    _, a2 = clean_goods_payload(retail_items, dataset="品类零售目录(样例)", key_fields=("commodityName", "commodityCode"))
+    return _assemble_market_category_report(
+        keyword=kw,
+        platform=platform,
+        category=category,
+        sales_level=sales_level,
+        retail_total=120,
+        retail_items=retail_items,
+        priced_items=priced_items,
+        overseas_stores=[],
+        domestic_stores=dom_stores,
+        retail_raw_for_pagination={"total": 120, "resultList": retail_items},
+        data_hygiene=summarize_hygiene([a1, a2]),
+        dry_run=True,
+    )
+
+
+@paid_call_scope
+def build_market_category_payload(
+    keyword: str,
+    *,
+    platform: Optional[str] = None,
+    category: Optional[str] = None,
+    sales_level: Optional[str] = None,
+    page_size: int = 50,
+    max_pages: int = 1,
+) -> Dict[str, Any]:
+    """Market Category Price-Band & Product Selection Mode (single-MCP closed loop on goods-mcp-server)."""
+    from collections import Counter
+
+    if isinstance(max_pages, bool) or not isinstance(max_pages, int) or max_pages < 1:
+        raise ValueError("max_pages 必须为正整数")
+    kw = (keyword or "").strip()
+    ps = min(max(page_size or 50, 1), 50)
+    hygiene_audits: List[Dict[str, Any]] = []
+
+    # 1. Retail catalog search (up to 50 SKUs per page)
+    retail_raw = collect_detail_pages(
+        _safe_call, T_SEARCH,
+        {"matchKeyword": kw, "source": "retail", "pageSize": ps},
+        get_rows=_first_list, get_total=_safe_total, is_error=_is_api_error, max_pages=max_pages,
+    )
+    retail_clean, r_aud = clean_goods_payload(
+        retail_raw, dataset="品类零售商品检索", key_fields=("commodityCode", "commodityName", "entName")
+    )
+    hygiene_audits.append(r_aud)
+    retail_items = [x for x in _first_list(retail_clean) if isinstance(x, dict)]
+    retail_total = _int(_safe_total(retail_raw))
+
+    # 2. Overseas store search (supports platform / category / sales_level selectors)
+    ov_args: Dict[str, Any] = {"matchKeyword": kw, "source": "overseas", "pageIndex": 1, "pageSize": min(ps, 30)}
+    if platform:
+        ov_args["eshopSource"] = platform.strip()
+    if category:
+        ov_args["eshopCategories"] = category.strip()
+    if sales_level:
+        ov_args["eshopSalesLevel"] = sales_level.strip()
+    ov_raw = _safe_call(T_SEARCH, ov_args)
+    overseas_stores = [x for x in _first_list(ov_raw) if isinstance(x, dict)]
+
+    # 3. Discover top category enterprises from retail_items + goods_enterprise_search
+    ent_counts: Counter[str] = Counter()
+    for item in retail_items:
+        ent = _text(item.get("entName"))
+        if ent and ent != "-":
+            ent_counts[ent] += 1
+    top_ents = [ent for ent, _ in ent_counts.most_common(6)]
+
+    if len(top_ents) < 5:
+        ent_search = _safe_call(T_ENT_SEARCH, {"matchKeyword": kw, "pageIndex": 1, "pageSize": 10})
+        for er in _first_list(ent_search):
+            if isinstance(er, dict):
+                nm = _text(er.get("name"))
+                if nm and nm != "-" and nm not in top_ents:
+                    top_ents.append(nm)
+            if len(top_ents) >= 6:
+                break
+
+    # 4. Sample real ecommerce prices & domestic channels from top representative enterprises (max 5 for prices, 3 for channels)
+    tokens = _keyword_match_tokens(kw)
+    matched_priced: List[Dict[str, Any]] = []
+    fallback_priced: List[Dict[str, Any]] = []
+    domestic_stores: List[Dict[str, Any]] = []
+
+    for idx, ent_name in enumerate(top_ents[:5]):
+        ep_raw = _safe_call(T_ENTERPRISE_PRODUCTS, {
+            "matchKeyword": ent_name,
+            "productType": "ecommerce",
+            "keywordType": "name",
+            "pageIndex": 1,
+            "pageSize": 20,
+        })
+        ep_clean, ep_aud = clean_goods_payload(
+            ep_raw, dataset=f"标价抽样({ent_name[:12]})",
+            key_fields=("goodsName", "productName", "name"),
+            price_fields=("goodsPrice", "price", "salePrice"),
+        )
+        if ep_aud.get("raw_records", 0) > 0:
+            hygiene_audits.append(ep_aud)
+        for item in _first_list(ep_clean):
+            if not isinstance(item, dict):
+                continue
+            pv = _goods_price_value(item.get("goodsPrice") if item.get("goodsPrice") is not None else item.get("price"))
+            if pv is None or pv <= 0:
+                continue
+            rec = dict(item)
+            rec["_enterprise"] = ent_name
+            nm_lower = _text(item.get("goodsName") or item.get("productName") or item.get("name")).lower()
+            if any(tok in nm_lower for tok in tokens):
+                matched_priced.append(rec)
+            else:
+                fallback_priced.append(rec)
+
+        if idx < 3:
+            ch_raw = _safe_call(T_CHANNEL, {
+                "matchKeyword": ent_name,
+                "source": "domestic_store",
+                "keywordType": "name",
+                "pageIndex": 1,
+                "pageSize": 10,
+            })
+            for ch in _first_list(ch_raw):
+                if isinstance(ch, dict):
+                    crec = dict(ch)
+                    crec["_enterprise"] = ent_name
+                    domestic_stores.append(crec)
+
+    # Prefer keyword-matched priced SKUs; only backfill if matched count < 5
+    priced_items = matched_priced[:40]
+    if len(priced_items) < 5 and fallback_priced:
+        priced_items.extend(fallback_priced[: max(0, 15 - len(priced_items))])
+
+    return _assemble_market_category_report(
+        keyword=kw,
+        platform=platform,
+        category=category,
+        sales_level=sales_level,
+        retail_total=retail_total,
+        retail_items=retail_items,
+        priced_items=priced_items,
+        overseas_stores=overseas_stores,
+        domestic_stores=domestic_stores,
+        retail_raw_for_pagination=retail_raw if isinstance(retail_raw, Mapping) else {"total": len(retail_items), "resultList": retail_items},
+        data_hygiene=summarize_hygiene(hygiene_audits),
+        dry_run=False,
+    )
+
+
 @paid_call_scope
 def build_payload(raw: str, keyword_type: str, opts: Mapping[str, Any]) -> Dict[str, Any]:
     """Build a report using only tools registered by the current goods MCP.
@@ -921,30 +1421,37 @@ def _derive_core_metrics(metrics: List[Dict[str, Any]], core: Mapping[str, Any])
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Compose a goods big-data report via the goods MCP.")
-    parser.add_argument("--enterprise", required=True, help="企业全称或关键词（goods MCP 按企业名称直查）")
+    parser.add_argument("--enterprise", default=None, help="企业全称或关键词（企业分析模式；提供 --keyword 时可省略）")
+    parser.add_argument("--keyword", default=None, help="市场品类/选品关键词（如 咖啡机 / 蓝牙耳机），提供后进入市场品类价格带与选品分析模式")
+    parser.add_argument("--category", default=None, help="可选品类/海外网店类目过滤（逗号分隔）")
+    parser.add_argument("--sales-level", default=None, help="可选海外网店销量等级过滤")
     parser.add_argument("--keyword-type", default="name", help="主体类型：name/nameId/regNumber/socialCreditCode")
     parser.add_argument("--source", default=None, choices=["retail", "overseas"], help="商品搜索数据源：retail=零售商品（默认）/ overseas=海外网店")
     parser.add_argument("--profile-source", default=None, choices=["domestic", "overseas"], help="商品画像数据源：domestic=企业电商商品（默认）/ overseas=海外网店（matchKeyword 为网店 id）")
     parser.add_argument("--view", default=None, choices=["brand_detail", "product_overview"], help="品牌分析视图：brand_detail=品牌明细（默认）/ product_overview=品牌产品概况")
     parser.add_argument("--channel-source", default=None, choices=["domestic_store", "global_store"], help="渠道分析数据源：domestic_store=国内电商店铺（默认）/ global_store=国内外网店")
-    parser.add_argument("--price-source", default=None, choices=["store_hot_items", "enterprise_monthly_sales"], help="价格分析数据源（需 --stats-month）：store_hot_items（需 --platform/--shop-id）/ enterprise_monthly_sales")
-    parser.add_argument("--trend-source", default=None, choices=["store_monthly", "enterprise_monthly", "enterprise_cumulative"], help="销售趋势数据源（需 --stats-month）")
-    parser.add_argument("--stats-month", default=None, help="价格/趋势统计月份，格式 yyyyMM，例如 202505")
-    parser.add_argument("--platform", default=None, help="店铺维度数据源的平台标识（store_hot_items / store_monthly 必填）")
-    parser.add_argument("--shop-id", default=None, help="店铺维度数据源的店铺 id（store_hot_items / store_monthly 必填）")
+    parser.add_argument("--price-source", default=None, choices=["store_hot_items", "enterprise_monthly_sales"], help="价格分析数据源（历史保留参数）")
+    parser.add_argument("--trend-source", default=None, choices=["store_monthly", "enterprise_monthly", "enterprise_cumulative"], help="销售趋势数据源（历史保留参数）")
+    parser.add_argument("--stats-month", default=None, help="价格/趋势统计月份，格式 yyyyMM")
+    parser.add_argument("--platform", default=None, help="平台过滤标识（如 天猫 / 京东 / 亚马逊）")
+    parser.add_argument("--shop-id", default=None, help="店铺 id")
     parser.add_argument("--page-size", type=int, default=None, help="分页大小（最多 50）")
-    parser.add_argument("--max-pages", type=int, default=1, help="明细接口付费分页预算上限（每接口），默认1；先按 total 估算，只有必要且已授权时提高")
-    parser.add_argument("--dry-run", action="store_true", help="不调用真实 MCP，使用样例数据组装报告骨架")
+    parser.add_argument("--max-pages", type=int, default=1, help="明细接口付费分页预算上限（每接口），默认 1")
+    parser.add_argument("--dry-run", action="store_true", help="不调用真实服务，使用样例数据组装报告骨架")
     parser.add_argument("--output", help="输出 JSON 路径；省略则打印到 stdout")
     parser.add_argument("--report-output", help="同时输出 HTML 报告（.html）与 Markdown 报告（.md）")
     parser.add_argument("--pdf-output", help="额外输出 PDF 报告（.pdf）；需要 Playwright + Chromium")
-    parser.add_argument("--probe-top", type=int, default=10, help="L4跨商标与专利IP护城河穿透上限（默认10）")
-    parser.add_argument("--no-deep-probe", action="store_true", help="关闭L4跨商标与专利护城河核验（交付物中直接隐藏L4板块）")
+    parser.add_argument("--probe-top", type=int, default=10, help="商标与专利护城河核验上限（默认 10）")
+    parser.add_argument("--no-deep-probe", action="store_true", help="关闭商标与专利护城河核验")
     parser.add_argument("--no-deliverables", action="store_true", help="跳过生成商品选品 Excel 台账与看板 HTML")
     args = parser.parse_args()
 
     if args.max_pages < 1:
         raise SystemExit("--max-pages 必须为正整数")
+
+    market_mode = bool(args.keyword) and not args.enterprise
+    if not market_mode and not args.enterprise:
+        parser.error("请提供 --enterprise（企业商品分析）或 --keyword（市场品类价格带与选品分析模式）")
 
     deep_on = not args.no_deep_probe
     opts = {
@@ -963,7 +1470,24 @@ def main() -> None:
         "probe_top": max(0, args.probe_top),
     }
 
-    if args.dry_run:
+    if market_mode:
+        if args.dry_run:
+            payload = build_market_category_dry_run_payload(
+                args.keyword,
+                platform=args.platform,
+                category=args.category,
+                sales_level=args.sales_level,
+            )
+        else:
+            payload = build_market_category_payload(
+                args.keyword,
+                platform=args.platform,
+                category=args.category,
+                sales_level=args.sales_level,
+                page_size=args.page_size or 50,
+                max_pages=args.max_pages,
+            )
+    elif args.dry_run:
         payload = build_dry_run_payload(args.enterprise, args.keyword_type, deep_probe=deep_on)
     else:
         payload = build_payload(args.enterprise, args.keyword_type, opts)

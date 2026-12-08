@@ -1,49 +1,49 @@
-# 商品价格带与选品趋势分析 Skill（`goods-skill` V2）
+# 商品选品、价格带与品牌矩阵分析（`goods-skill`）
 
-> 基于 HandaaS 公开企业大数据 MCP，采用 **V2 高质量交付物驱动架构**，输出**单一旗舰双态 HTML（交互看板 + 原生 A4 打印/PDF）+ 领域原生 Office（.xlsx/.docx/.pptx）+ IM 决策速报 + `data.json`**，全面适配 Antigravity、WorkBuddy、Claude Code、Codex 与 Cursor。
+面向电商运营、产品定价与消费品研究人员，支持单企业在售商品 SKU/品牌/价格带盘点，以及按商品品类关键词开展跨企业市场价格带分位（P25/中位/P75）与热销单品选品调研，输出交互网页看板、A4 PDF 报告、Excel 选品台账、文字速报与 `data.json`。
 
 ## 一句话安装
 
 ```bash
 pip install -r goods-skill/requirements.txt
-# （可选）配置远端 MCP 专属环境变量；未配置时自动连接本地 handaas-mcp-server
+
+# （可选）配置远端商品 MCP 服务地址与令牌；未配置时自动连接本地 handaas-mcp-server
 export GOODS_MCP_URL="https://mcp.handaas.com/goods/goods_bigdata"
 export GOODS_MCP_TOKEN="<你的专属令牌>"
 ```
 
+> **令牌安全提示**：专属 `GOODS_MCP_TOKEN` 由你妥善保管，仅通过受控环境变量或客户端密钥设置注入，请勿写入 URL、代码仓库、日志或对话记录中，如发生泄露请立即轮换。
 
-> **令牌安全提示**：专属 `*_MCP_TOKEN` 由你妥善保管，仅通过受控环境变量或客户端密钥设置注入，请勿写入 URL、代码仓库、日志或对话记录中，如发生泄露请立即轮换。
-## 快速上手
+## 使用方法
 
-### 1. 离线样例 5 秒验通（不消耗 MCP 额度）
+### 1. 离线样例快速验证
 
 ```bash
 python3 goods-skill/scripts/collect_data.py \
-  --enterprise "示例科技有限公司" --dry-run \
-  --output-dir goods-skill/output/v2/dry_demo \
-  --build
+  --enterprise "示例智能硬件有限公司" --dry-run \
+  --output-dir goods-skill/output/v2/dry_demo --build
 ```
 
-### 2. 真实分析三步闭环（含出版级 A4 PDF）
+### 2. 单企业商品与价格带分析
 
 ```bash
-# Step 1: 采集、清洗与建模
 python3 goods-skill/scripts/collect_data.py \
-  --enterprise "<企业全称>" \
-  --max-pages 1 \
-  --output goods-skill/output/v2/case1/data.json
-
-# Step 2 (可选): 宿主 AI 基于 data.json 写入 ai_insights.json
-
-# Step 3: 一键编译全套 V2 交付物 + 质量门禁（--pdf 同步导出 A4 PDF）
-python3 goods-skill/scripts/build_deliverables.py \
-  --input goods-skill/output/v2/case1/data.json \
-  --output-dir goods-skill/output/v2/case1 \
-  --pdf
+  --enterprise "华为技术有限公司" \
+  --output-dir goods-skill/output/v2/goods_case \
+  --build --pdf
 ```
 
-### 3. 交付质量门禁复检
+### 3. 品类关键词市场选品与价格带调研
 
 ```bash
-python3 goods-skill/scripts/verify_gate.py --dir goods-skill/output/v2/case1
+python3 goods-skill/scripts/collect_data.py \
+  --keyword "咖啡机" \
+  --output-dir goods-skill/output/v2/goods_market_coffee \
+  --build --pdf
+```
+
+### 4. 交付质量检查
+
+```bash
+python3 goods-skill/scripts/verify_gate.py --dir goods-skill/output/v2/goods_case
 ```

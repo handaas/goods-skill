@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline interactive Goods Selection & Brand-Channel Board HTML generator."""
+"""Offline interactive Goods Selection, Market Category Price-Band & Brand-Channel Board HTML generator."""
 from __future__ import annotations
 
 import html
@@ -26,7 +26,7 @@ def _chart_block(title: str, chart_type: str, spec: Dict[str, Any]) -> str:
 
 
 def render_goods_board_html(payload: Mapping[str, Any]) -> str:
-    """Render standalone offline HTML Goods Selection & SKU Board."""
+    """Render standalone offline HTML Goods Selection & Market Price-Band Board."""
     core = payload.get("core_analysis") or {}
     ds = payload.get("data_source") or {}
     enabled = ds.get("enabled_modules") if isinstance(ds.get("enabled_modules"), Mapping) else {}
@@ -36,6 +36,8 @@ def render_goods_board_html(payload: Mapping[str, Any]) -> str:
     model = core.get("goods_catalog") or build_goods_catalog_model(
         payload, dry_run=bool(ds.get("dry_run"))
     )
+    is_market = model.get("mode") == "market_category"
+    pq = dict(model.get("price_quartiles") or {})
     vendor_path = pathlib.Path(__file__).resolve().parents[1] / "assets" / "vendor" / "echarts.min.js"
     vendor_js = vendor_path.read_text(encoding="utf-8") if vendor_path.exists() else ""
 
@@ -43,7 +45,7 @@ def render_goods_board_html(payload: Mapping[str, Any]) -> str:
     if model.get("price_bands"):
         charts.append(
             _chart_block(
-                "采样 SKU 价格带分布（仅限本次返回页样本）",
+                "市场品类价格带分布（有效标价 SKU 样本）" if is_market else "采样 SKU 价格带分布（仅限当前样本）",
                 "bar",
                 {
                     "type": "bar",
@@ -53,11 +55,24 @@ def render_goods_board_html(payload: Mapping[str, Any]) -> str:
                 },
             )
         )
-    if model.get("brands"):
-        top_b = model["brands"][:8][::-1]
+    if pq and pq.get("n", 0) >= 2:
         charts.append(
             _chart_block(
-                "识别品牌商品数分布",
+                "价格四分位锚点对比（P25 / 中位价P50 / P75 / 均价，元）",
+                "bar",
+                {
+                    "type": "bar",
+                    "orient": "v",
+                    "names": ["P25 下四分位", "中位价 (P50)", "P75 上四分位", "样本均价"],
+                    "values": [float(pq["p25"]), float(pq["median"]), float(pq["p75"]), float(pq["mean"])],
+                },
+            )
+        )
+    if model.get("brands"):
+        top_b = model["brands"][:10][::-1]
+        charts.append(
+            _chart_block(
+                "头部品牌 SKU 份额分布 TOP10" if is_market else "识别品牌商品数分布",
                 "bar",
                 {
                     "type": "bar",
@@ -70,7 +85,7 @@ def render_goods_board_html(payload: Mapping[str, Any]) -> str:
     if model.get("platform_dist"):
         charts.append(
             _chart_block(
-                "渠道店铺平台覆盖",
+                "电商平台与渠道分布占比",
                 "pie",
                 {
                     "type": "pie",
@@ -79,7 +94,6 @@ def render_goods_board_html(payload: Mapping[str, Any]) -> str:
                 },
             )
         )
-
     if not charts:
         qr = (payload.get("data_source") or {}).get("quality_report") or {}
         cov = int(qr.get("coverage_pct") or 0)
@@ -92,6 +106,7 @@ def render_goods_board_html(payload: Mapping[str, Any]) -> str:
             )
         )
     charts_html = f'<div class="chart-grid">{"".join(charts)}</div>'
+
     kpi_html = "".join(
         f'<div class="kpi"><div class="kl">{_esc(k["label"])}</div>'
         f'<div class="kv">{_esc(k["value"])}</div>'
@@ -105,13 +120,51 @@ def render_goods_board_html(payload: Mapping[str, Any]) -> str:
         if model.get("disclosures")
         else ""
     )
-    sku_rows_html = "".join(
-        f'<tr data-src="{_esc(s["source"])}">'
-        f'<td><strong>{_esc(s["name"])}</strong></td>'
-        f'<td><code>{_esc(s["price_display"])}</code></td>'
-        f'<td><span class="badge">{_esc(s["source"])}</span></td></tr>'
-        for s in model.get("skus") or []
-    ) or '<tr><td colspan="3" style="color:#64748b;">当前未返回 SKU 商品样本明细。</td></tr>'
+
+    quartile_card_html = ""
+    if pq:
+        quartile_card_html = (
+            '<div class="card"><div class="panel-title">市场价格四分位统计摘要（元）</div>'
+            '<table><thead><tr><th>有效标价样本数</th><th>最低价</th><th>P25 下四分位</th><th>中位价 (P50)</th><th>样本均价</th><th>P75 上四分位</th><th>最高价</th><th>四分位距 (IQR)</th></tr></thead>'
+            f'<tbody><tr><td><strong>{pq["n"]} 条</strong></td><td>¥{pq["min"]:,.2f}</td><td>¥{pq["p25"]:,.2f}</td>'
+            f'<td><strong>¥{pq["median"]:,.2f}</strong></td><td>¥{pq["mean"]:,.2f}</td><td>¥{pq["p75"]:,.2f}</td>'
+            f'<td>¥{pq["max"]:,.2f}</td><td>¥{pq["iqr"]:,.2f}</td></tr></tbody></table></div>'
+        )
+
+    brand_card_html = ""
+    if is_market and model.get("brands"):
+        b_tr = "".join(
+            f'<tr><td><strong>{_esc(b["brand"])}</strong></td><td>{b["count"]}</td><td>{_esc(b.get("share_pct", "-"))}</td>'
+            f'<td>{_esc(b.get("enterprise", "-"))}</td><td>{_esc(b.get("main_products", "-"))}</td></tr>'
+            for b in model.get("brands") or []
+        )
+        brand_card_html = (
+            '<div class="card"><div class="panel-title">头部品牌与代表厂商份额排行</div>'
+            '<table><thead><tr><th>品牌名称</th><th>样本SKU数</th><th>样本占比</th><th>关联生产/品牌企业</th><th>主营细分品类</th></tr></thead>'
+            f'<tbody>{b_tr}</tbody></table></div>'
+        )
+
+    if is_market:
+        sku_head = "<tr><th>商品名称</th><th>品牌</th><th>所属企业</th><th>价格</th><th>品类/GPC</th><th>来源</th></tr>"
+        sku_rows_html = "".join(
+            f'<tr data-src="{_esc(s["source"])}">'
+            f'<td><strong>{_esc(s["name"])}</strong></td>'
+            f'<td>{_esc(s.get("brand", "-"))}</td>'
+            f'<td>{_esc(s.get("enterprise", "-"))}</td>'
+            f'<td><code>{_esc(s["price_display"])}</code></td>'
+            f'<td>{_esc(s.get("gpc_category", "-"))}</td>'
+            f'<td><span class="badge">{_esc(s["source"])}</span></td></tr>'
+            for s in model.get("skus") or []
+        ) or '<tr><td colspan="6" style="color:#64748b;">当前未返回 SKU 商品样本明细。</td></tr>'
+    else:
+        sku_head = "<tr><th>商品名称</th><th>价格</th><th>来源</th></tr>"
+        sku_rows_html = "".join(
+            f'<tr data-src="{_esc(s["source"])}">'
+            f'<td><strong>{_esc(s["name"])}</strong></td>'
+            f'<td><code>{_esc(s["price_display"])}</code></td>'
+            f'<td><span class="badge">{_esc(s["source"])}</span></td></tr>'
+            for s in model.get("skus") or []
+        ) or '<tr><td colspan="3" style="color:#64748b;">当前未返回 SKU 商品样本明细。</td></tr>'
 
     chan_rows_html = "".join(
         f'<tr><td><strong>{_esc(c["shop_name"])}</strong></td>'
@@ -141,32 +194,40 @@ def render_goods_board_html(payload: Mapping[str, Any]) -> str:
         c_tbl = ""
         if deep_on and cross_rows:
             c_tr = "".join(
-                f'<tr><td><strong>{_esc(c.get("核验维度"))}</strong></td><td><code>{_esc(c.get("来源MCP"))}</code></td><td>{_esc(c.get("核查结果"))}</td><td><span class="badge">{_esc(c.get("关注级别"))}</span></td></tr>'
+                f'<tr><td><strong>{_esc(c.get("核验维度"))}</strong></td><td><code>{_esc(c.get("来源") or c.get("来源MCP"))}</code></td><td>{_esc(c.get("核查结果"))}</td><td><span class="badge">{_esc(c.get("关注级别"))}</span></td></tr>'
                 for c in cross_rows
             )
-            c_tbl = f'<div class="panel-title" style="margin-top:14px;">商标与专利自主护城河交叉核验</div><table><thead><tr><th>核验维度</th><th>数据来源</th><th>核查结果</th><th>关注级别</th></tr></thead><tbody>{c_tr}</tbody></table>'
+            c_tbl = f'<div class="panel-title" style="margin-top:14px;">商标与专利自主护城河核验</div><table><thead><tr><th>核验维度</th><th>数据来源</th><th>核查结果</th><th>关注级别</th></tr></thead><tbody>{c_tr}</tbody></table>'
         forensics_html = (
-            '<div class="card"><div class="panel-title">商品价格带离散与品牌归属穿透研判</div>'
-            f'<table><thead><tr><th>层级</th><th>研判主题</th><th>关注级别</th><th>客观事实依据</th><th>选品建议</th></tr></thead><tbody>{f_tr}</tbody></table>'
+            '<div class="card"><div class="panel-title">商品价格带离散与竞争结构研判</div>'
+            f'<table><thead><tr><th>维度</th><th>研判主题</th><th>关注级别</th><th>客观事实依据</th><th>选品建议</th></tr></thead><tbody>{f_tr}</tbody></table>'
             f'{c_tbl}</div>'
         )
+
+    title_suffix = "市场品类价格带与选品分析看板" if is_market else "商品选品与渠道价格带看板"
+    sub_line = (
+        f"生成时间：{_esc(model.get('generated_at'))} ｜ 纳入 SKU：{len(model.get('skus') or [])} 条 ｜ 识别品牌：{len(model.get('brands') or [])} 个 ｜ 离线自包含"
+        if is_market
+        else f"生成时间：{_esc(model.get('generated_at'))} | 品牌归属状态：{_esc(model.get('brand_evidence_status'))} | 离线自包含"
+    )
+    sku_json = json.dumps({"subject": model.get("subject_name"), "rows": model.get("skus") or []}, ensure_ascii=False).replace("</", "<\\/")
 
     html_doc = f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{_esc(model.get('subject_name'))} · 商品选品与价格带看板</title>
+<title>{_esc(model.get('subject_name'))} · {title_suffix}</title>
 <style>
 :root{{--bg:#f4f7fb;--card:#fff;--ink:#0f172a;--muted:#475569;--navy:#0b3768;--accent:#0284c7;--border:#dbe3ef;--amber-bg:#fef3c7;--amber-fg:#92400e;--badge:#e8f1fa;--badge-fg:#0b3768;}}
 body.theme-dark{{--bg:#0b1220;--card:#111a2e;--ink:#e2e8f0;--muted:#94a3b8;--navy:#1e3a5f;--accent:#38bdf8;--border:#24324d;--amber-bg:#3b2d12;--amber-fg:#fcd34d;--badge:#1b2c48;--badge-fg:#93c5fd;}}
 *{{box-sizing:border-box;}}body{{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;line-height:1.55;}}
 .topbar{{background:var(--navy);color:#fff;padding:18px 28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;}}
 .topbar h1{{margin:0;font-size:20px;}}.topbar .sub{{font-size:12px;opacity:.85;margin-top:4px;}}
-.actions{{display:flex;gap:8px;}}.btn{{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px;}}
+.actions{{display:flex;gap:8px;flex-wrap:wrap;}}.btn{{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px;}}
 .wrap{{max-width:1280px;margin:0 auto;padding:20px;display:flex;flex-direction:column;gap:16px;}}
 .notice{{background:var(--amber-bg);color:var(--amber-fg);border-left:4px solid #d97706;padding:10px 14px;border-radius:8px;font-size:12.5px;}}
-.kpi-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;}}
+.kpi-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;}}
 .kpi{{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;}}
 .kl{{font-size:12px;color:var(--muted);}}.kv{{font-size:22px;font-weight:700;color:var(--navy);margin:4px 0;}}body.theme-dark .kv{{color:var(--accent);}}.kh{{font-size:11.5px;color:var(--muted);}}
 .chart-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px;}}
@@ -184,11 +245,12 @@ table{{width:100%;border-collapse:collapse;font-size:13px;}}th{{background:var(-
 <body>
 <div class="topbar">
   <div>
-    <h1>{_esc(model.get('subject_name'))} · 商品选品与渠道价格带看板</h1>
-    <div class="sub">生成时间：{_esc(model.get('generated_at'))} | 品牌归属状态：{_esc(model.get('brand_evidence_status'))} | 离线自包含</div>
+    <h1>{_esc(model.get('subject_name'))} · {title_suffix}</h1>
+    <div class="sub">{sub_line}</div>
   </div>
   <div class="actions">
     <button class="btn" onclick="document.body.classList.toggle('theme-dark')">深浅切换</button>
+    <button class="btn" id="btnSkuCsv" type="button">导出 SKU CSV</button>
     <button class="btn" onclick="window.print()">打印/导出 PDF</button>
   </div>
 </div>
@@ -196,32 +258,51 @@ table{{width:100%;border-collapse:collapse;font-size:13px;}}th{{background:var(-
   {hygiene_html}
   {disc_html}
   <div class="kpi-grid">{kpi_html}</div>
+  {quartile_card_html}
   {charts_html}
   {forensics_html}
+  {brand_card_html}
   <div class="card">
-    <div class="panel-title">商品 SKU 与现价样本台账（当前返回页）</div>
+    <div class="panel-title">商品 SKU 与价格样本台账（共 <span id="skuCnt">{len(model.get('skus') or [])}</span> 条）</div>
     <div class="filter-bar">
-      <input id="qInput" type="search" placeholder="搜索商品名称关键字..." oninput="filterSku()">
+      <input id="qInput" type="search" placeholder="搜索商品名称 / 品牌 / 企业..." oninput="filterSku()">
       <select id="srcSelect" onchange="filterSku()">{opts_html}</select>
     </div>
-    <table><thead><tr><th>商品名称</th><th>价格</th><th>来源</th></tr></thead><tbody id="skuBody">{sku_rows_html}</tbody></table>
+    <div style="overflow-x:auto;">
+      <table><thead>{sku_head}</thead><tbody id="skuBody">{sku_rows_html}</tbody></table>
+    </div>
   </div>
   <div class="card">
     <div class="panel-title">渠道与店铺覆盖明细</div>
-    <table><thead><tr><th>店铺名称</th><th>平台</th><th>开店时间</th><th>在售关键词数</th><th>店铺链接</th></tr></thead><tbody>{chan_rows_html}</tbody></table>
+    <div style="overflow-x:auto;">
+      <table><thead><tr><th>店铺名称</th><th>平台</th><th>开店时间/站点</th><th>在售商品/关键词数</th><th>店铺链接/关联主体</th></tr></thead><tbody>{chan_rows_html}</tbody></table>
+    </div>
   </div>
 </div>
 <script>{vendor_js}</script>
 <script>
+const SKU_DATA = {sku_json};
 function filterSku(){{
   var q=(document.getElementById('qInput').value||'').trim().toLowerCase();
   var src=document.getElementById('srcSelect').value||'';
+  var vis=0;
   document.querySelectorAll('#skuBody tr[data-src]').forEach(function(tr){{
     var txt=tr.textContent.toLowerCase();
     var ok=(!q||txt.indexOf(q)>=0)&&(!src||tr.getAttribute('data-src')===src);
     tr.style.display=ok?'':'none';
+    if(ok)vis++;
   }});
+  var el=document.getElementById('skuCnt');if(el)el.textContent=vis;
 }}
+document.getElementById('btnSkuCsv').onclick=function(){{
+  var head=['商品名称','品牌','所属企业','价格','品类/GPC','来源','上架日期'];
+  var lines=[head.join(',')].concat((SKU_DATA.rows||[]).map(function(s){{
+    return [s.name,s.brand,s.enterprise,s.price_display,s.gpc_category,s.source,s.listed_date]
+      .map(function(v){{return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';}}).join(',');
+  }}));
+  var blob=new Blob(['\\uFEFF'+lines.join('\\n')],{{type:'text/csv;charset=utf-8;'}});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(SKU_DATA.subject||'商品')+'_SKU价格台账.csv';a.click();
+}};
 (function(){{
   if(typeof echarts==='undefined'||typeof handaasChartOption!=='function')return;
   document.querySelectorAll('.chart-frame').forEach(function(frame){{

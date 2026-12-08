@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate 4-Sheet Goods Selection & SKU Catalog Workbook (.xlsx) for goods-skill."""
+"""Generate Goods Selection, Market Price-Band & SKU Catalog Workbook (.xlsx) for goods-skill."""
 from __future__ import annotations
 
 import math
@@ -92,7 +92,7 @@ def _table(ws, start_row: int, headers: Sequence[str], rows: Sequence[Sequence[A
 
 
 def build_goods_workbook(payload: Mapping[str, Any], output_path: str | pathlib.Path) -> pathlib.Path:
-    """Write Goods Selection, SKU Catalog & Forensics Workbook (.xlsx)."""
+    """Write Goods Selection, Market Price-Band & SKU Catalog Workbook (.xlsx)."""
     core = payload.get("core_analysis") or {}
     ds = payload.get("data_source") or {}
     enabled = ds.get("enabled_modules") if isinstance(ds.get("enabled_modules"), Mapping) else {}
@@ -102,112 +102,177 @@ def build_goods_workbook(payload: Mapping[str, Any], output_path: str | pathlib.
     model = core.get("goods_catalog") or build_goods_catalog_model(
         payload, dry_run=bool(ds.get("dry_run"))
     )
+    is_market = model.get("mode") == "market_category"
+    pq = dict(model.get("price_quartiles") or {})
     wb = openpyxl.Workbook()
 
     # Sheet 1: 选品总览与KPI
     ws1 = wb.active
     ws1.title = "选品总览与KPI"
     hyg_txt = f" | 数据清洗：{hygiene.get('summary_text')}" if hygiene.get("summary_text") else ""
-    r = _banner(ws1, 3, f"{model['subject_name']} · 选品与商品画像总览", f"生成时间：{model['generated_at']} | 数据口径：仅限本次返回页样本与已核验品牌{hyg_txt}")
-    ws1.cell(r, 1, "核心指标与采样价格概览").font = _SEC_FONT
+    r = _banner(
+        ws1, 3,
+        f"{model['subject_name']} · {'市场品类选品与价格带总览' if is_market else '选品与商品画像总览'}",
+        f"生成时间：{model['generated_at']} | 数据口径：基于当前采样 SKU 与渠道样本统计{hyg_txt}",
+    )
+    ws1.cell(r, 1, "核心指标与价格概览").font = _SEC_FONT
     r = _table(
         ws1,
         r + 1,
         ["指标名称", "当前值", "口径说明"],
         [[k["label"], k["value"], k["hint"]] for k in model["kpis"]] + [
-            [kv["label"], kv["value"], "企业商品画像概况"] for kv in model["profile_kv"]
+            [kv["label"], kv["value"], "品类市场概况" if is_market else "企业商品画像概况"] for kv in model["profile_kv"]
         ],
         [24, 24, 52],
         wrap_cols={3},
     )
+    if pq:
+        ws1.cell(r, 1, "市场价格四分位锚点（P25 / 中位价P50 / P75 / 均价）").font = _SEC_FONT
+        pq_rows = [
+            ["有效标价样本数", f"{pq['n']} 条", "剔除零价及异常占位价后的正数有效标价"],
+            ["最低价 / 最高价", f"¥{pq['min']:,.2f} ~ ¥{pq['max']:,.2f}", "全样本标价极值范围"],
+            ["P25 下四分位", f"¥{pq['p25']:,.2f}", "大众入门/走量价格带下沿"],
+            ["中位价 (P50)", f"¥{pq['median']:,.2f}", "市场定价中枢参考（抗极端高价干扰）"],
+            ["P75 上四分位", f"¥{pq['p75']:,.2f}", "中高端主力价位上沿（IQR 跨度 ¥{:,.2f}）".format(pq["iqr"])],
+            ["样本均价 (Mean)", f"¥{pq['mean']:,.2f}", f"均价/中位价比值 {pq.get('mean_median_ratio', 1.0)}x"],
+        ]
+        r = _table(ws1, r + 1, ["分位指标", "价格数值", "业务口径说明"], pq_rows, [24, 24, 52], wrap_cols={3})
     if model["price_bands"]:
-        ws1.cell(r, 1, "采样 SKU 价格带分布（仅限本次返回明细）").font = _SEC_FONT
+        ws1.cell(r, 1, "采样 SKU 价格带分布").font = _SEC_FONT
         r = _table(
             ws1,
             r + 1,
-            ["价格区间", "样本 SKU 数", "说明"],
-            [[b["band"], b["count"], "基于返回列表提取的有效数值价格"] for b in model["price_bands"]],
+            ["价格区间", "样本 SKU 数", "样本占比"],
+            [[b["band"], b["count"], b.get("share_pct", "-")] for b in model["price_bands"]],
             [24, 18, 52],
-            center_cols={2},
+            center_cols={2, 3},
         )
     ws1.cell(r, 1, "口径披露与选品研判").font = _SEC_FONT
-    disc_rows = [["⚠️ 边界披露", d, "严禁忽略数据范围与分页上限"] for d in model["disclosures"]]
+    disc_rows = [["边界披露", d, "严格保留样本覆盖与分页边界"] for d in model["disclosures"]]
     ins_rows = [[ins.get("feature", "-"), ins.get("evidence", "-"), ins.get("interpretation", "-")] for ins in model["insights"]]
     _table(ws1, r + 1, ["维度", "核心证据/边界说明", "业务解读"], disc_rows + ins_rows, [22, 42, 48], wrap_cols={2, 3})
     ws1.freeze_panes = "A6"
 
     # Sheet 2: 商品SKU与价格台账
     ws2 = wb.create_sheet("商品SKU与价格台账")
-    r2 = _banner(ws2, 5, f"{model['subject_name']} · 商品 SKU 与价格样本台账", f"本次落盘 {len(model['skus'])} 条样本明细（无历史价格与销售趋势工具时仅保留现价快照）")
-    _table(
-        ws2,
-        r2,
-        ["序号", "商品名称", "价格展示", "数值参考", "来源 / 平台"],
-        [[i + 1, s["name"], s["price_display"], s["price_num"] if s["price_num"] is not None else "-", s["source"]] for i, s in enumerate(model["skus"])],
-        [8, 54, 16, 14, 22],
-        wrap_cols={2},
-        center_cols={1, 3},
-        empty_msg="当前企业未返回电商/零售商品明细记录。",
-    )
+    if is_market:
+        r2 = _banner(ws2, 8, f"{model['subject_name']} · 商品 SKU 与价格台账", f"本次落盘 {len(model['skus'])} 条品类样本明细（标价样本与零售目录合并去重）")
+        _table(
+            ws2,
+            r2,
+            ["序号", "商品名称", "品牌", "所属企业", "价格展示", "数值参考", "品类/GPC", "来源 / 平台"],
+            [
+                [
+                    i + 1,
+                    s["name"],
+                    s.get("brand", "-"),
+                    s.get("enterprise", "-"),
+                    s["price_display"],
+                    s["price_num"] if s["price_num"] is not None else "-",
+                    s.get("gpc_category", "-"),
+                    s["source"],
+                ]
+                for i, s in enumerate(model["skus"])
+            ],
+            [8, 42, 16, 26, 14, 12, 24, 16],
+            wrap_cols={2, 4, 7},
+            center_cols={1, 5, 8},
+            empty_msg="当前品类检索未返回商品明细记录。",
+        )
+    else:
+        r2 = _banner(ws2, 5, f"{model['subject_name']} · 商品 SKU 与价格样本台账", f"本次落盘 {len(model['skus'])} 条样本明细（无历史价格与销售趋势工具时仅保留现价快照）")
+        _table(
+            ws2,
+            r2,
+            ["序号", "商品名称", "价格展示", "数值参考", "来源 / 平台"],
+            [[i + 1, s["name"], s["price_display"], s["price_num"] if s["price_num"] is not None else "-", s["source"]] for i, s in enumerate(model["skus"])],
+            [8, 54, 16, 14, 22],
+            wrap_cols={2},
+            center_cols={1, 3},
+            empty_msg="当前企业未返回电商/零售商品明细记录。",
+        )
     ws2.freeze_panes = "A5"
 
     # Sheet 3: 品牌矩阵分析
     ws3 = wb.create_sheet("品牌矩阵分析")
-    r3 = _banner(ws3, 4, f"{model['subject_name']} · 品牌矩阵与主营品类", f"品牌归属核验状态：{model['brand_evidence_status']}")
-    if model["brand_evidence_status"] != "verified_subject_relation":
-        ws3.merge_cells(start_row=r3, start_column=1, end_row=r3, end_column=4)
-        c = ws3.cell(r3, 1, f"⚠️ 注意：当前品牌主体关系状态为 {model['brand_evidence_status']}，下列品牌记录不能直接等同企业自有品牌。")
-        c.fill = _AMBER_FILL
-        c.font = _WARN_FONT
-        ws3.row_dimensions[r3].height = 24
-        r3 += 2
-    _table(
-        ws3,
-        r3,
-        ["品牌名称", "标称商品数", "数值参考", "主营产品/类目覆盖"],
-        [[b["brand"], b["count_display"], b["count"], b["main_products"]] for b in model["brands"]],
-        [24, 16, 14, 56],
-        wrap_cols={4},
-        center_cols={2},
-        empty_msg="当前未返回可归属于查询主体的品牌明细。",
-    )
+    if is_market:
+        r3 = _banner(ws3, 5, f"{model['subject_name']} · 头部品牌份额与代表厂商", f"共汇总 {len(model['brands'])} 个市场活跃品牌")
+        _table(
+            ws3,
+            r3,
+            ["品牌名称", "样本SKU数", "样本占比", "关联生产/品牌企业", "主营类目覆盖"],
+            [[b["brand"], b["count"], b.get("share_pct", "-"), b.get("enterprise", "-"), b["main_products"]] for b in model["brands"]],
+            [22, 14, 14, 30, 40],
+            wrap_cols={4, 5},
+            center_cols={2, 3},
+            empty_msg="当前品类未识别到品牌字段。",
+        )
+    else:
+        r3 = _banner(ws3, 4, f"{model['subject_name']} · 品牌矩阵与主营品类", f"品牌归属核验状态：{model['brand_evidence_status']}")
+        if model["brand_evidence_status"] != "verified_subject_relation":
+            ws3.merge_cells(start_row=r3, start_column=1, end_row=r3, end_column=4)
+            c = ws3.cell(r3, 1, f"注意：当前品牌主体关系状态为 {model['brand_evidence_status']}，下列品牌记录不能直接等同企业自有品牌。")
+            c.fill = _AMBER_FILL
+            c.font = _WARN_FONT
+            ws3.row_dimensions[r3].height = 24
+            r3 += 2
+        _table(
+            ws3,
+            r3,
+            ["品牌名称", "标称商品数", "数值参考", "主营产品/类目覆盖"],
+            [[b["brand"], b["count_display"], b["count"], b["main_products"]] for b in model["brands"]],
+            [24, 16, 14, 56],
+            wrap_cols={4},
+            center_cols={2},
+            empty_msg="当前未返回可归属于查询主体的品牌明细。",
+        )
     ws3.freeze_panes = "A5"
 
     # Sheet 4: 渠道店铺分布
     ws4 = wb.create_sheet("渠道店铺分布")
     r4 = _banner(ws4, 5, f"{model['subject_name']} · 电商店铺与平台渠道分布", f"共 {len(model['channels'])} 家店铺，涉及 {len(model['platform_dist'])} 个平台")
+    if model.get("platform_dist"):
+        ws4.cell(r4, 1, "一、平台覆盖占比汇总").font = _SEC_FONT
+        r4 = _table(
+            ws4, r4 + 1,
+            ["电商平台", "店铺/网店样本数", "样本占比", "", ""],
+            [[p["platform"], p["count"], p.get("share_pct", "-"), "", ""] for p in model["platform_dist"]],
+            [24, 18, 16, 14, 14],
+            center_cols={2, 3},
+        )
+    ws4.cell(r4, 1, "二、渠道与网店样本明细").font = _SEC_FONT
     _table(
         ws4,
-        r4,
-        ["店铺名称", "电商平台", "开店时间", "在售关键词数", "店铺链接"],
+        r4 + 1,
+        ["店铺名称", "电商平台", "开店时间/站点", "在售商品/关键词数", "店铺链接/关联主体"],
         [[c["shop_name"], c["platform"], c["open_time"], c["keywords_count"], c["url"]] for c in model["channels"]],
-        [34, 14, 14, 16, 46],
+        [34, 14, 16, 18, 44],
         wrap_cols={1, 5},
         center_cols={2, 3, 4},
         empty_msg="当前未返回电商渠道店铺记录。",
     )
     ws4.freeze_panes = "A5"
 
-    # Sheet 5: 价格带穿透与 IP 核验（关闭 --no-deep-probe 时隐藏 L4 表）
+    # Sheet 5: 价格带与选品研判
     findings = [f for f in (forensics.get("findings") or []) if isinstance(f, Mapping)]
     cross_rows = [c for c in (forensics.get("cross_verifications") or []) if isinstance(c, Mapping)] if deep_on else []
     if findings or cross_rows:
-        ws5 = wb.create_sheet("价格带穿透与IP核验" if deep_on else "商品价格与品牌研判")
-        r5 = _banner(ws5, 5, f"{model['subject_name']} · 价格带离散与品牌归属穿透", "基于清洗后单页现价快照识别分层结构与品牌归属边界" + ("，并联动商标/专利护城河核验" if deep_on else ""))
+        ws5 = wb.create_sheet("价格带研判与IP核验" if deep_on else "商品价格与选品研判")
+        r5 = _banner(ws5, 5, f"{model['subject_name']} · 价格带离散与竞争结构研判", "基于清洗后采样现价识别四分位结构与品牌/渠道集中度" + ("，并联动商标/专利护城河核验" if deep_on else ""))
         ws5.cell(r5, 1, "核心选品与定价研判信号").font = _SEC_FONT
         r5 = _table(
             ws5, r5 + 1,
-            ["层级", "研判主题", "关注级别", "客观事实依据", "选品与核查建议"],
+            ["维度", "研判主题", "关注级别", "客观事实依据", "选品与核查建议"],
             [[f.get("layer"), f.get("title"), f.get("risk_level"), f.get("evidence"), f.get("action")] for f in findings],
-            [16, 26, 12, 46, 44],
+            [18, 28, 12, 46, 44],
             wrap_cols={2, 4, 5}, center_cols={1, 3},
         )
         if deep_on and cross_rows:
-            ws5.cell(r5, 1, "商标与专利自主护城河交叉核验").font = _SEC_FONT
+            ws5.cell(r5, 1, "商标与专利自主护城河核验").font = _SEC_FONT
             _table(
                 ws5, r5 + 1,
                 ["核验维度", "数据来源", "核查结果", "关注级别"],
-                [[c.get("核验维度"), c.get("来源MCP"), c.get("核查结果"), c.get("关注级别")] for c in cross_rows],
+                [[c.get("核验维度"), c.get("来源") or c.get("来源MCP"), c.get("核查结果"), c.get("关注级别")] for c in cross_rows],
                 [28, 28, 52, 14],
                 wrap_cols={1, 3}, center_cols={4},
             )

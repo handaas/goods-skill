@@ -290,9 +290,9 @@ def _fix_sections(core: Dict[str, Any]) -> None:
             continue
         if section.get("key") == "brand_analysis":
             if core.get("brand_evidence_status") == "verified_subject_relation":
-                section["note"] = "上游返回的企业名称字段与查询主体一致；仅表示品牌记录归属该主体，不代表市场份额、授权关系或渠道覆盖"
+                section["note"] = "企业名称字段与查询主体一致；仅表示品牌记录归属该主体，不代表市场份额、授权关系或渠道覆盖"
             else:
-                section["note"] = "上游未返回可核验的企业绑定字段；仅保留来源线索，不作为确定企业品牌"
+                section["note"] = "未获取可核验的企业绑定字段；仅保留来源线索，不作为确定企业品牌"
 
 def _build_insights(report: Dict[str, Any], core: Dict[str, Any], search_rows: List[Dict[str, Any]],
                     channel_rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:

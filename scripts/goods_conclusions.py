@@ -47,21 +47,6 @@ _HEDGE_ONLY_RE = re.compile(
 _ACTION_RE = re.compile(r"(建议|优先|应当|核查|核验|跟进|重点|立即|纳入|锁定|预警|排查|切入|拓展)")
 
 
-def _s(v: Any, default: str = "-") -> str:
-    if v in (None, "", [], {}):
-        return default
-    return " ".join(str(v).split()) or default
-
-
-def _num(v: Any) -> Optional[float]:
-    if v in (None, "", "-", "—") or isinstance(v, bool):
-        return None
-    if isinstance(v, (int, float)):
-        return float(v)
-    m = re.search(r"-?\d+(?:\.\d+)?", str(v).replace(",", ""))
-    return float(m.group(0)) if m else None
-
-
 def _is_blocked_or_empty(report: Mapping[str, Any]) -> bool:
     subj = report.get("subject") or {}
     ds = report.get("data_source") or {}
@@ -76,7 +61,6 @@ def _is_blocked_or_empty(report: Mapping[str, Any]) -> bool:
 
 
 def _pagination_gate(report: Mapping[str, Any]) -> Dict[str, Any]:
-    """Compute sample-size gate and truncation status from pagination + data_hygiene."""
     ds = report.get("data_source") or {}
     pag = ds.get("pagination") or {}
     hyg = ds.get("data_hygiene") or {}
@@ -103,17 +87,17 @@ def _pagination_gate(report: Mapping[str, Any]) -> Dict[str, Any]:
     }
 
 
-def _detail_conf(sample_n: int, gate: Mapping[str, Any], *, is_stats: bool = False, is_l4: bool = False) -> Tuple[str, float]:
-    if is_l4:
-        return "高置信(跨源核验)", 1.0
+def _detail_conf(sample_n: int, gate: Mapping[str, Any], *, is_stats: bool = False, is_deep: bool = False) -> Tuple[str, float]:
+    if is_deep:
+        return "高置信(多维核验)", 1.0
     if is_stats:
         return "高置信(全量统计)", 0.95
     trunc = gate.get("truncated") or []
     if sample_n >= 30:
         return f"中置信(样本{sample_n}条)", 0.85
     if trunc and sample_n > 0:
-        lbl, f, t = trunc[0]
-        return f"样本观察({f}/{t}条，建议--max-pages 5)", 0.68
+        _, f, t = trunc[0]
+        return f"样本观察({f}/{t}条，可扩样复核)", 0.68
     if sample_n > 0:
         return f"样本观察(样本{sample_n}条)", 0.72
     return "线索观察(待补采)", 0.60
@@ -157,7 +141,6 @@ def _apply_conclusions(
     if not findings:
         return report
 
-    # Deduplicate by headline prefix and rank by severity * confidence
     seen: set[str] = set()
     uniq: List[Dict[str, Any]] = []
     for item in sorted(findings, key=lambda x: (-float(x.get("score") or 0), x.get("headline", ""))):
@@ -171,7 +154,6 @@ def _apply_conclusions(
     for idx, item in enumerate(top, 1):
         item["rank"] = idx
 
-    # Store structured conclusions under forensics (never affects quality_report section count)
     core = report.setdefault("core_analysis", {})
     fobj = core.get(forensics_key)
     if isinstance(fobj, dict):
@@ -179,13 +161,11 @@ def _apply_conclusions(
     else:
         report["synthesized_conclusions"] = top
 
-    # 1. Wire executive_summary: preserve leading gap lines, then Top 5 ranked conclusions
     existing_exec = list(report.get("executive_summary") or [])
     gap_lines = [str(x) for x in existing_exec if any(str(x).startswith(p) for p in _GAP_PREFIXES)]
     new_exec = gap_lines + [c["summary_line"] for c in top[:5]]
     report["executive_summary"] = list(dict.fromkeys(new_exec))
 
-    # 2. Wire insights: prepend actionable forensic insights + retain protected compliance insights
     old_insights = [x for x in (report.get("insights") or []) if isinstance(x, Mapping)]
     protected: List[Dict[str, Any]] = []
     other_informative: List[Dict[str, Any]] = []
@@ -207,7 +187,6 @@ def _apply_conclusions(
     ]
     report["insights"] = synth_insights + protected + other_informative[:2]
 
-    # 3. Consolidate boundary disclaimer once in caliber.limit
     caliber = report.get("caliber")
     if isinstance(caliber, dict):
         gate = _pagination_gate(report)
@@ -216,7 +195,7 @@ def _apply_conclusions(
             extra_bits.append(consolidated_limit_note)
         if gate["small_truncated"]:
             lbl, f, t = gate["truncated"][0]
-            gate_txt = f"采样边界提示：{lbl}当前仅采集 {f}/{t} 条，明细级规律标注为「样本观察」，如需全量统计请使用 --max-pages 5 或更高预算。"
+            gate_txt = f"采样边界提示：{lbl}当前采集 {f}/{t} 条，明细规律按样本观察解读，可按需扩大分页采样范围复核。"
             if "采样边界提示" not in str(caliber.get("limit") or ""):
                 extra_bits.append(gate_txt)
         if extra_bits:
@@ -233,29 +212,30 @@ def _extract_findings(report: Mapping[str, Any]) -> List[Dict[str, Any]]:
     sku_n = len(gc.get("skus") or [])
     out: List[Dict[str, Any]] = []
 
-    for fd in (f.get("findings") or [])[:4]:
-        is_l4 = "L4" in str(fd.get("layer") or "")
-        conf, cs = _detail_conf(sku_n, gate, is_l4=is_l4)
+    for fd in (f.get("findings") or [])[:5]:
+        layer_clean = str(fd.get("layer") or "商品选品分析").replace("L3-", "").replace("L4-", "").replace("L3", "").replace("L4", "").strip()
+        is_deep = "知识产权" in layer_clean or "护城河" in layer_clean
+        conf, cs = _detail_conf(sku_n, gate, is_deep=is_deep)
         out.append(_mk(
-            str(fd.get("risk_level") or "核心发现"), conf, cs, str(fd.get("layer") or "L3商品分析"),
+            str(fd.get("risk_level") or "核心发现"), conf, cs, layer_clean,
             str(fd.get("title") or "-"),
             str(fd.get("evidence") or "-"),
-            str(fd.get("action") or "按价格带切片对标主力竞品并核验自有品牌权属"),
+            str(fd.get("action") or "按价格带切片对标主力竞品并核验品牌与渠道定位"),
         ))
 
     for cv in (f.get("cross_verifications") or [])[:2]:
-        conf, cs = _detail_conf(sku_n, gate, is_l4=True)
+        conf, cs = _detail_conf(sku_n, gate, is_deep=True)
         out.append(_mk(
-            str(cv.get("关注级别") or "提示参考"), conf, cs, f"L4{cv.get('核验维度', '跨源核验')}",
+            str(cv.get("关注级别") or "提示参考"), conf, cs, str(cv.get("核验维度") or "知识产权核验"),
             str(cv.get("核查结果") or "-"),
-            f"来源：{cv.get('来源MCP', '-')}",
-            "对照主力 SKU 核验对应外观与发明专利保护边界，识别自主研发 vs 贴牌贸易属性",
+            f"来源：{cv.get('来源') or cv.get('来源MCP') or '公开知识产权数据'}",
+            "对照主力 SKU 核验对应外观与发明专利保护边界，识别自主研发与贴牌经销属性",
         ))
     return out
 
 
 def synthesize_goods_conclusions(report: Dict[str, Any]) -> Dict[str, Any]:
-    """Synthesize top ranked, numbered, confidence-tagged, actionable conclusions from L3+L4 forensics."""
+    """Synthesize top ranked, numbered, confidence-tagged, actionable conclusions."""
     if not isinstance(report, dict) or _is_blocked_or_empty(report):
         return report
     findings = _extract_findings(report)
@@ -265,5 +245,5 @@ def synthesize_goods_conclusions(report: Dict[str, Any]) -> Dict[str, Any]:
         report,
         "goods_forensics",
         findings,
-        consolidated_limit_note="所有口径局限与样本边界已统一收口至本附录，结论严格基于已返回客观数据与标注置信度。",
+        consolidated_limit_note="所有口径局限与样本边界已统一收口至本附录，结论严格基于已获取客观数据与标注置信度。",
     )
