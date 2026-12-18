@@ -7,7 +7,7 @@
 3. **跨境海外选品与销量口碑分层（`--mode overseas_market`）**：多页采集海外跨境网店池（亚马逊、速卖通、虾皮、中国制造网国际站等），完成销量等级、星级/好评率、站点集中度与标杆选品池建模，并叠加同品类出口厂商标价校准参考价格带。
 4. **多企业商品矩阵与商标与专利横向对标（`--compare`）**：横向对比 2–5 家企业的零售/电商 SKU 体量、上新节奏波次、国内外渠道开店资历、品牌矩阵及专利四类结构/商标防线。
 
-全场景统一交付 **可编辑 Word 专报（`.docx`，含独立 A4 报告封面、中文字体使用微软雅黑，语言设为 `zh-CN`、顶部「数据洞察」、2x Retina 高清内嵌图表、结构化分析表及文末两个附录）+ 结构化数据包（`data.json`）**，并通过 `verify_gate.py` 内置 V3 交付检查。
+全场景统一交付 **可编辑 Word 专报（`.docx`，含独立 A4 报告封面、中文字体使用微软雅黑，语言设为 `zh-CN`、顶部「数据洞察」、2x Retina 高清内嵌图表、结构化分析表及文末两个附录）+ 结构化数据包（`data.json`）**，并通过 `verify_gate.py` 内置交付质量校验。
 
 ## 一句话安装
 
@@ -23,7 +23,7 @@
    按当前环境规范安装到实际包含 SKILL.md 的目录；保留已有配置，不默认全局注册。
 2. 使用旷湖 SKILL 平台在线 MCP：配置 GOODS_MCP_URL（默认地址 https://mcp.handaas.com/goods/goods_bigdata，平台返回地址优先）；不部署本地 MCP，不索要 INTEGRATOR_ID / SECRET_ID / SECRET_KEY。
 3. 将下方提供的完整 GOODS_MCP_TOKEN 仅作为本 Skill 专属环境变量 GOODS_MCP_TOKEN 注入运行 Python 的进程，不要配置或复用其他共享或跨 Skill 令牌变量；环境变量必须真正到达该进程，原样保留逗号等字符，不拆分、不解码、不放进 URL、不手动加 Bearer，不写入仓库、README、SKILL.md、示例配置、报告或终端历史，也不回显 Token 或原始鉴权错误。
-4. 按本指引正式执行真实查询：使用 collect_data.py --build 按业务场景生成 Word 专报（.docx）、结构化 data.json，并通过 verify_gate.py 完成交付质量验收。安装依赖后在 Skill 目录运行 scripts/install_charts.py 校验离线 ECharts 5.5.0（隔离网络可用 --from-dir 指定本地资源目录），生成离线图表需要 Node.js，Word 高清图谱嵌入需本机可用 Chromium / Chrome / Edge。
+4. 按本指引正式执行真实查询：使用 collect_data.py --build 按业务场景生成 Word 专报（.docx）、结构化 data.json，并通过 verify_gate.py 完成交付质量验收。安装依赖后在 Skill 目录运行 scripts/install_charts.py 校验离线 ECharts（隔离网络可用 --from-dir 指定本地资源目录），生成离线图表需要 Node.js，Word 高清图谱嵌入需本机可用 Chromium / Chrome / Edge。
 5. 仅返回脱敏结果：安装目录、服务连接与工具元数据状态、真实查询数据范围与交付文件路径；缺少地址或 Token 时明确指出缺失项。
 
 GOODS_MCP_TOKEN：<在此粘贴本人在旷湖 SKILL 平台获取的 goods-skill 专属完整 Token>
@@ -41,7 +41,7 @@ export GOODS_MCP_URL="https://mcp.handaas.com/goods/goods_bigdata"
 export GOODS_MCP_TOKEN="<你的专属令牌>"
 ```
 
-独立检出时从 Skill 根目录运行同一组命令，路径去掉前面的 `goods-skill/` 前缀即可。隔离网络可用 `python3 scripts/install_charts.py --from-dir <本地图表资源目录>` 校验并安装 ECharts 5.5.0 及许可证；图表生成和成品查看均支持离线。
+独立检出时从 Skill 根目录运行同一组命令，路径去掉前面的 `goods-skill/` 前缀即可。隔离网络可用 `python3 scripts/install_charts.py --from-dir <本地图表资源目录>` 校验并安装 ECharts 及许可证；图表生成和成品查看均支持离线。
 
 生成 Word 需要 Node.js 和可启动的浏览器。离线环境请预先准备好 Chromium，或使用已安装的 Chrome、Edge。截图失败时，脚本会重新启动浏览器并重绘一次；若仍失败，按 `goods_chart_*` 提示检查依赖、浏览器启动或截图阶段，修复后可直接使用已有的 `data.json` 重编，无须重新查询。
 
@@ -49,7 +49,7 @@ export GOODS_MCP_TOKEN="<你的专属令牌>"
 
 ## 运行环境与接入说明
 
-- **运行依赖**：Python 3.10+（核心依赖见 [requirements.txt](requirements.txt)）；Node.js（推荐当前 LTS，用于本地 ECharts 5.5.0 静态 SVG 预渲染及 HTML 内联脚本校验；查看已生成成品无需 Node.js）；Word 专报依赖 `python-docx` 与 `Pillow`（本地生成 A4 场景封面插图），2x 高清图表通过 Playwright Chromium 或本机 Chrome / Edge 确定性软件渲染；若尚未安装浏览器，可执行 `python3 -m playwright install chromium`。
+- **运行依赖**：Python 3.10+（核心依赖见 [requirements.txt](requirements.txt)）；Node.js（推荐当前 LTS，用于本地 ECharts 静态 SVG 预渲染及 HTML 内联脚本校验；查看已生成成品无需 Node.js）；Word 专报依赖 `python-docx` 与 `Pillow`（本地生成 A4 场景封面插图），2x 高清图表通过 Playwright Chromium 或本机 Chrome / Edge 确定性软件渲染；若尚未安装浏览器，可执行 `python3 -m playwright install chromium`。
 - **远程在线接入（推荐）**：在运行 Python 的进程中注入 `GOODS_MCP_URL` 与 `GOODS_MCP_TOKEN`；客户端直接读取进程环境变量，不从 Skill 目录配置文件读取密钥。接入后可运行 `python3 scripts/validate_config.py --allow-placeholders` 与 `python3 scripts/mcp_client.py ping` 核验连通与工具元数据。
 - **本地 STDIO 联调（可选）**：未配置远程 URL 时，通过 `scripts/mcp_server_wrapper.py` 自动拉起相邻仓库 `handaas-mcp-server` 下的专属服务；网关凭据保留在服务端 `.env` 中（可用 `HANDAAS_MCP_SERVER_ROOT` 与 `HANDAAS_UNIFIED_ENV` 指定路径），本 Skill 不读取、不复制、不打印密钥。
 - **查询边界与质量口径**：传入 `--dry-run` 仅使用离线样例验证链路、不消耗接口额度；省略 `--dry-run` 且连接配置就绪时将发起真实业务查询。所有示例命令中的 `output/` 路径均为本机输出目录，不包含在远端 Git 仓库中；`data.json` 在 `data_source.quality_report` 中分列章节覆盖率（`section_coverage_pct`）、各范围明细覆盖（`detail_coverage`）与字段完整率（`field_completeness`），并在 `data_source.call_usage` 记录调用统计与 `BILLING_UNKNOWN` 保护状态；分页与断点环境变量支持 `HANDAAS_TAIL_PAGES`（0–10，调整满足条件时的尾页补采上限）、`HANDAAS_STRATIFIED_PAGES=1`（超百页大样本场景按位置分段抽样）、`HANDAAS_CHECKPOINT_BATCH`（同自然日同条件复用已校验分页断点，存放在本机 `output/.page-checkpoints/`）。
@@ -62,7 +62,7 @@ export GOODS_MCP_TOKEN="<你的专属令牌>"
 ```bash
 python3 goods-skill/scripts/collect_data.py \
   --enterprise "示例智能硬件有限公司" --dry-run \
-  --output-dir goods-skill/output/v2/dry_demo --build
+  --output-dir goods-skill/output/dry_demo --build
 ```
 
 ### 2. 单企业商品矩阵与上新节奏分析
@@ -70,7 +70,7 @@ python3 goods-skill/scripts/collect_data.py \
 ```bash
 python3 goods-skill/scripts/collect_data.py \
   --enterprise "华为技术有限公司" --max-pages 6 \
-  --output-dir goods-skill/output/v2/goods_huawei \
+  --output-dir goods-skill/output/goods_huawei \
   --build
 ```
 
@@ -79,7 +79,7 @@ python3 goods-skill/scripts/collect_data.py \
 ```bash
 python3 goods-skill/scripts/collect_data.py \
   --keyword "咖啡机" --max-pages 6 \
-  --output-dir goods-skill/output/v2/goods_market_coffee \
+  --output-dir goods-skill/output/goods_market_coffee \
   --build
 ```
 
@@ -88,7 +88,7 @@ python3 goods-skill/scripts/collect_data.py \
 ```bash
 python3 goods-skill/scripts/collect_data.py \
   --mode overseas_market --keyword "power bank" \
-  --output-dir goods-skill/output/v2/goods_overseas_powerbank \
+  --output-dir goods-skill/output/goods_overseas_powerbank \
   --build
 ```
 
@@ -99,7 +99,7 @@ python3 goods-skill/scripts/collect_data.py \
 ```bash
 python3 goods-skill/scripts/collect_data.py \
   --compare "安克创新科技股份有限公司,小米科技有限责任公司" --max-pages 6 \
-  --output-dir goods-skill/output/v2/goods_compare_anker_xiaomi \
+  --output-dir goods-skill/output/goods_compare_anker_xiaomi \
   --build
 ```
 
@@ -111,10 +111,10 @@ python3 goods-skill/scripts/collect_data.py \
 
 ```bash
 python3 goods-skill/scripts/build_deliverables.py \
-  --input goods-skill/output/v2/goods_huawei/data.json \
-  --output-dir goods-skill/output/v2/goods_huawei
+  --input goods-skill/output/goods_huawei/data.json \
+  --output-dir goods-skill/output/goods_huawei
 
-python3 goods-skill/scripts/verify_gate.py goods-skill/output/v2/goods_huawei
+python3 goods-skill/scripts/verify_gate.py goods-skill/output/goods_huawei
 ```
 
 企业零售与电商商品明细可用 `HANDAAS_STRATIFIED_PAGES=1` 启用分层取页。至少有 100 个结果页、本次预算至少 3 页且每个分段至少覆盖 3 页时，按来源返回顺序分段取页，页数预算保持不变。企业或对标模式可加 `--retail-sample-tail`，让零售末层取最后一个整页。报告列明采样页、条码归并后的记录数及上架日期和品类的样本口径。跨境选品总量变化时停止。
@@ -122,10 +122,10 @@ python3 goods-skill/scripts/verify_gate.py goods-skill/output/v2/goods_huawei
 ```bash
 HANDAAS_STRATIFIED_PAGES=1 python3 goods-skill/scripts/collect_data.py \
   --enterprise 华为技术有限公司 --source retail --max-pages 48 --retail-sample-tail \
-  --no-deep-probe --output-dir goods-skill/output/v2/goods_huawei_coverage --build
+  --no-deep-probe --output-dir goods-skill/output/goods_huawei_coverage --build
 ```
 
-## 交付物清单（V3 统一规范）
+## 交付物清单
 
 全场景严格交付以下 2 项文件（零 `.html` / `.xlsx` / `.md` / `.pdf` 冗余文件）：
 
@@ -148,9 +148,9 @@ goods-skill/
 │   └── mcp-tools-reference.md     # Goods MCP 实际工具参考
 └── scripts/
     ├── collect_data.py            # 数据采集、清洗、建模与 data.json 生成
-    ├── build_deliverables.py      # 按 V3 场景清单离线编译交付物
-    ├── verify_gate.py             # V3 交付物结构、图文、零截断与防泄露门禁
-    ├── install_charts.py          # 离线 ECharts 5.5.0 校验与安装
+    ├── build_deliverables.py      # 按场景清单离线编译交付物
+    ├── verify_gate.py             # 交付物结构、图文、零截断与防泄露门禁
+    ├── install_charts.py          # 离线 ECharts 校验与安装
     ├── mcp_client.py              # 专属单域 MCP 客户端
     ├── validate_config.py         # 环境与配置自检
     └── mcp_server_wrapper.py      # 本地 STDIO 服务安全启动器
