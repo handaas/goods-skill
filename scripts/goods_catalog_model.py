@@ -96,6 +96,80 @@ def _adaptive_price_bands(prices: List[float]) -> List[Dict[str, Any]]:
     ]
 
 
+def _clean_date(val: Any) -> str:
+    s = _text(val, "")
+    if not s or s in ("-", "--", "暂无", "未知", "null", "None"):
+        return "-"
+    m = re.search(r"((?:19|20)\d{2})[-/.年](\d{1,2})(?:[-/.月](\d{1,2}))?", s)
+    if not m:
+        m_yr = re.search(r"\b((?:19|20)\d{2})\b", s)
+        return m_yr.group(1) if m_yr else "-"
+    yr, mo, dy = int(m.group(1)), int(m.group(2)), int(m.group(3)) if m.group(3) else None
+    if not (1 <= mo <= 12):
+        return "-"
+    if dy is not None and 1 <= dy <= 31:
+        return f"{yr:04d}-{mo:02d}-{dy:02d}"
+    return f"{yr:04d}-{mo:02d}"
+
+
+def extract_launch_cadence(rows: List[Mapping[str, Any]]) -> Dict[str, Any]:
+    """Build SKU launch cadence metrics from listed_date / commodityListedDate."""
+    monthly: Dict[str, int] = {}
+    yearly: Dict[str, int] = {}
+    dates: List[str] = []
+    for r in rows:
+        d = _clean_date(r.get("listed_date") or r.get("上架日期") or r.get("commodityListedDate"))
+        if d == "-":
+            continue
+        dates.append(d)
+        yr = d[:4]
+        yearly[yr] = yearly.get(yr, 0) + 1
+        if len(d) >= 7:
+            ym = d[:7]
+            monthly[ym] = monthly.get(ym, 0) + 1
+    if not dates:
+        return {
+            "dated_count": 0,
+            "total_count": len(rows),
+            "coverage_pct": 0.0,
+            "earliest_date": "-",
+            "latest_date": "-",
+            "peak_period": "-",
+            "peak_count": 0,
+            "granularity": "none",
+            "series": [],
+            "monthly_series": [],
+            "yearly_series": [],
+        }
+    dates.sort()
+    monthly_series = [{"period": k, "count": v} for k, v in sorted(monthly.items())]
+    yearly_series = [{"period": k, "count": v} for k, v in sorted(yearly.items())]
+    # Choose monthly if <= 14 distinct months and >= 2 months, else yearly if >= 2 years, else monthly
+    if 2 <= len(monthly_series) <= 14:
+        use_gran = "month"
+        use_series = monthly_series
+    elif len(yearly_series) >= 2:
+        use_gran = "year"
+        use_series = yearly_series
+    else:
+        use_gran = "month" if monthly_series else "year"
+        use_series = monthly_series if monthly_series else yearly_series
+    peak = max(use_series, key=lambda x: (x["count"], x["period"]))
+    return {
+        "dated_count": len(dates),
+        "total_count": len(rows),
+        "coverage_pct": round(len(dates) / max(1, len(rows)) * 100.0, 1),
+        "earliest_date": dates[0],
+        "latest_date": dates[-1],
+        "peak_period": peak["period"],
+        "peak_count": peak["count"],
+        "granularity": use_gran,
+        "series": use_series[-12:],
+        "monthly_series": monthly_series[-18:],
+        "yearly_series": yearly_series,
+    }
+
+
 def build_goods_catalog_model(payload: Mapping[str, Any], *, dry_run: bool = False) -> Dict[str, Any]:
     """Build normalized SKU catalog, price-band quartiles, brand share, and platform channel model."""
     subject = dict(payload.get("subject") or {})
@@ -136,13 +210,14 @@ def build_goods_catalog_model(payload: Mapping[str, Any], *, dry_run: bool = Fal
             "price_num": p_num if (p_num is not None and p_num > 0) else None,
             "source": src,
             "gpc_category": gpc,
-            "listed_date": _text(r.get("上架日期") or r.get("条码/上架")),
+            "listed_date": _clean_date(r.get("上架日期") or r.get("条码/上架") or r.get("commodityListedDate")),
             "barcode": _text(r.get("商品条码")),
             "spec_or_shop": _text(r.get("店铺名称") or r.get("品牌") or r.get("品类/GPC") or r.get("规格")),
         })
 
     price_quartiles = _compute_price_quartiles(parsed_prices)
     price_bands = _adaptive_price_bands(parsed_prices)
+    launch_cadence = extract_launch_cadence(sku_rows)
 
     # Platform distribution across channel rows
     plat_counts: Dict[str, int] = {}
@@ -196,7 +271,7 @@ def build_goods_catalog_model(payload: Mapping[str, Any], *, dry_run: bool = Fal
     total_sku_display = (
         _text(profile.get("电商商品总数") or profile.get("品类零售商品总量") or profile.get("商品总数"))
         if (profile.get("电商商品总数") or profile.get("品类零售商品总量") or profile.get("商品总数")) not in (None, "", "-")
-        else _text(next((m.get("value") for m in metrics if m.get("label") in ("品类零售商品总量", "电商商品数", "商品检索结果")), str(len(sku_rows))))
+        else _text(next((m.get("value") for m in metrics if m.get("label") in ("品类零售商品总量", "企业零售商品数", "电商商品数", "商品检索结果")), str(len(sku_rows))))
     )
     sample_avg_display = (
         f"¥{price_quartiles['mean']:,.1f}"
@@ -257,12 +332,17 @@ def build_goods_catalog_model(payload: Mapping[str, Any], *, dry_run: bool = Fal
         ]
     else:
         kpis = [
-            {"label": "标称电商商品数", "value": total_sku_display, "hint": "当前响应商品画像/分页样本标称总数"},
-            {"label": "本页SKU样本数", "value": str(len(sku_rows)), "hint": "已落盘商品明细条数"},
-            {"label": "品牌识别数", "value": str(len(brand_rows)), "hint": f"归属核验状态：{brand_status}"},
-            {"label": "覆盖店铺渠道数", "value": str(len(channel_rows)), "hint": f"涉及平台 {len(platform_dist)} 个"},
-            {"label": "样本均价", "value": sample_avg_display, "hint": f"区间：{sample_range_display}（仅限当前样本）"},
+            {"label": "标称商品总量", "value": total_sku_display, "hint": "当前响应商品目录标称总数"},
+            {"label": "纳入分析SKU样本", "value": f"{len(sku_rows)} 条", "hint": f"含有效上架日期 {launch_cadence['dated_count']} 条｜有效标价 {len(parsed_prices)} 条"},
+            {"label": "品牌识别数", "value": f"{len(brand_rows)} 个", "hint": "已核验商品品牌归属" if brand_status == "verified_subject_relation" else f"归属核验状态：{brand_status}"},
+            {"label": "覆盖店铺渠道数", "value": f"{len(channel_rows)} 家", "hint": f"涉及平台 {len(platform_dist)} 个"},
         ]
+        if price_quartiles:
+            kpis.append({"label": "样本中位价(P50)", "value": sample_med_display, "hint": f"均价 {sample_avg_display}｜区间 {sample_range_display}"})
+        elif launch_cadence["dated_count"] > 0:
+            kpis.append({"label": "上新峰值波次", "value": f"{launch_cadence['peak_period']} ({launch_cadence['peak_count']}款)", "hint": f"样本上架跨度 {launch_cadence['earliest_date']} ~ {launch_cadence['latest_date']}"})
+        else:
+            kpis.append({"label": "样本均价", "value": sample_avg_display, "hint": f"区间：{sample_range_display}（仅限当前样本）"})
 
     return {
         "mode": mode,
@@ -277,6 +357,7 @@ def build_goods_catalog_model(payload: Mapping[str, Any], *, dry_run: bool = Fal
         "skus": sku_rows,
         "price_quartiles": price_quartiles,
         "price_bands": price_bands,
+        "launch_cadence": launch_cadence,
         "platform_dist": platform_dist,
         "category_dist": category_dist,
         "source_dist": [{"source": k, "count": v} for k, v in sorted(source_counts.items(), key=lambda kv: kv[1], reverse=True)],

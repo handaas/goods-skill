@@ -147,7 +147,21 @@ def build_goods_workbook(payload: Mapping[str, Any], output_path: str | pathlib.
             [24, 18, 52],
             center_cols={2, 3},
         )
-    ws1.cell(r, 1, "口径披露与选品研判").font = _SEC_FONT
+    lc = model.get("launch_cadence") if isinstance(model.get("launch_cadence"), Mapping) else {}
+    if lc and lc.get("series"):
+        ws1.cell(r, 1, f"SKU 上架时间分布（有效上架日期 {lc.get('dated_count', 0)}/{lc.get('total_count', 0)} 条，跨度 {lc.get('earliest_date', '-')}~{lc.get('latest_date', '-')}）").font = _SEC_FONT
+        r = _table(
+            ws1,
+            r + 1,
+            ["上新周期", "上新 SKU 数量", "占有效日期样本比"],
+            [
+                [x["period"], x["count"], f"{x['count'] / max(1, int(lc.get('dated_count') or 1)) * 100:.1f}%"]
+                for x in lc["series"]
+            ],
+            [24, 18, 52],
+            center_cols={2, 3},
+        )
+    ws1.cell(r, 1, "统计范围与商品分布").font = _SEC_FONT
     disc_rows = [["边界披露", d, "严格保留样本覆盖与分页边界"] for d in model["disclosures"]]
     ins_rows = [[ins.get("feature", "-"), ins.get("evidence", "-"), ins.get("interpretation", "-")] for ins in model["insights"]]
     _table(ws1, r + 1, ["维度", "核心证据/边界说明", "业务解读"], disc_rows + ins_rows, [22, 42, 48], wrap_cols={2, 3})
@@ -156,11 +170,11 @@ def build_goods_workbook(payload: Mapping[str, Any], output_path: str | pathlib.
     # Sheet 2: 商品SKU与价格台账
     ws2 = wb.create_sheet("商品SKU与价格台账")
     if is_market:
-        r2 = _banner(ws2, 8, f"{model['subject_name']} · 商品 SKU 与价格台账", f"本次落盘 {len(model['skus'])} 条品类样本明细（标价样本与零售目录合并去重）")
+        r2 = _banner(ws2, 9, f"{model['subject_name']} · 商品 SKU 与价格台账", f"本次落盘 {len(model['skus'])} 条品类样本明细（标价样本与零售目录合并去重）")
         _table(
             ws2,
             r2,
-            ["序号", "商品名称", "品牌", "所属企业", "价格展示", "数值参考", "品类/GPC", "来源 / 平台"],
+            ["序号", "商品名称", "品牌", "所属企业", "价格展示", "数值参考", "品类/GPC", "上架日期", "来源 / 平台"],
             [
                 [
                     i + 1,
@@ -170,25 +184,38 @@ def build_goods_workbook(payload: Mapping[str, Any], output_path: str | pathlib.
                     s["price_display"],
                     s["price_num"] if s["price_num"] is not None else "-",
                     s.get("gpc_category", "-"),
+                    s.get("listed_date", "-"),
                     s["source"],
                 ]
                 for i, s in enumerate(model["skus"])
             ],
-            [8, 42, 16, 26, 14, 12, 24, 16],
+            [8, 40, 16, 26, 14, 12, 24, 14, 16],
             wrap_cols={2, 4, 7},
-            center_cols={1, 5, 8},
+            center_cols={1, 5, 8, 9},
             empty_msg="当前品类检索未返回商品明细记录。",
         )
     else:
-        r2 = _banner(ws2, 5, f"{model['subject_name']} · 商品 SKU 与价格样本台账", f"本次落盘 {len(model['skus'])} 条样本明细（无历史价格与销售趋势工具时仅保留现价快照）")
+        r2 = _banner(ws2, 8, f"{model['subject_name']} · 商品 SKU 与上架节奏台账", f"本次落盘 {len(model['skus'])} 条多页样本明细（含品牌、GPC 品类、上架日期与标价快照）")
         _table(
             ws2,
             r2,
-            ["序号", "商品名称", "价格展示", "数值参考", "来源 / 平台"],
-            [[i + 1, s["name"], s["price_display"], s["price_num"] if s["price_num"] is not None else "-", s["source"]] for i, s in enumerate(model["skus"])],
-            [8, 54, 16, 14, 22],
-            wrap_cols={2},
-            center_cols={1, 3},
+            ["序号", "商品名称", "品牌", "品类/GPC", "上架日期", "价格展示", "数值参考", "来源 / 平台"],
+            [
+                [
+                    i + 1,
+                    s["name"],
+                    s.get("brand", "-"),
+                    s.get("gpc_category", "-"),
+                    s.get("listed_date", "-"),
+                    s["price_display"],
+                    s["price_num"] if s["price_num"] is not None else "-",
+                    s["source"],
+                ]
+                for i, s in enumerate(model["skus"])
+            ],
+            [8, 44, 16, 24, 14, 14, 12, 18],
+            wrap_cols={2, 4},
+            center_cols={1, 5, 6, 8},
             empty_msg="当前企业未返回电商/零售商品明细记录。",
         )
     ws2.freeze_panes = "A5"
@@ -253,22 +280,22 @@ def build_goods_workbook(payload: Mapping[str, Any], output_path: str | pathlib.
     )
     ws4.freeze_panes = "A5"
 
-    # Sheet 5: 价格带与选品研判
+    # Sheet 5: 价格区间与商品分布
     findings = [f for f in (forensics.get("findings") or []) if isinstance(f, Mapping)]
     cross_rows = [c for c in (forensics.get("cross_verifications") or []) if isinstance(c, Mapping)] if deep_on else []
     if findings or cross_rows:
-        ws5 = wb.create_sheet("价格带研判与IP核验" if deep_on else "商品价格与选品研判")
-        r5 = _banner(ws5, 5, f"{model['subject_name']} · 价格带离散与竞争结构研判", "基于清洗后采样现价识别四分位结构与品牌/渠道集中度" + ("，并联动商标/专利护城河核验" if deep_on else ""))
-        ws5.cell(r5, 1, "核心选品与定价研判信号").font = _SEC_FONT
+        ws5 = wb.create_sheet("价格区间与知识产权核查" if deep_on else "商品价格与类别")
+        r5 = _banner(ws5, 5, f"{model['subject_name']} · 价格区间与品牌分布", "按有效标价样本计算价格四分位数，并统计品牌和销售渠道集中度" + ("，同时核对商标及专利权属" if deep_on else ""))
+        ws5.cell(r5, 1, "商品类别与价格指标").font = _SEC_FONT
         r5 = _table(
             ws5, r5 + 1,
-            ["维度", "研判主题", "关注级别", "客观事实依据", "选品与核查建议"],
+            ["维度", "核查事项", "关注级别", "客观事实依据", "选品与核查建议"],
             [[f.get("layer"), f.get("title"), f.get("risk_level"), f.get("evidence"), f.get("action")] for f in findings],
             [18, 28, 12, 46, 44],
             wrap_cols={2, 4, 5}, center_cols={1, 3},
         )
         if deep_on and cross_rows:
-            ws5.cell(r5, 1, "商标与专利自主护城河核验").font = _SEC_FONT
+            ws5.cell(r5, 1, "商标与专利权属核验").font = _SEC_FONT
             _table(
                 ws5, r5 + 1,
                 ["核验维度", "数据来源", "核查结果", "关注级别"],

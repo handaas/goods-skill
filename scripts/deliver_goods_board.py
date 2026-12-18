@@ -15,6 +15,52 @@ def _esc(val: Any) -> str:
     return html.escape("" if val is None else str(val), quote=True)
 
 
+def _classify_sku_series(skus: List[Mapping[str, Any]]) -> List[Dict[str, Any]]:
+    """Derive a meaningful multi-bucket product series / sub-line distribution from SKU titles & GPC categories."""
+    rules = [
+        ("AirEngine 无线接入点", ("airengine",)),
+        ("Eudemon 安全防火墙", ("eudemon",)),
+        ("HiSec 网络安全服务器", ("hisec", "hsep-")),
+        ("SecoManager 安全管理", ("secomanager", "scm-")),
+        ("安全审计与威胁检测", ("logauditor", "das1580", "uma1520", "firehunter", "fh6000")),
+        ("USG 企业防火墙", ("usg",)),
+        ("擎云商用笔记本/PC", ("擎云", "matebook", "笔记本")),
+        ("光接入与企业网关", ("optixstar", "hg8010", "ekitengine", "网关", "光猫")),
+        ("Mate 系列", ("mate ", "mate60", "mate70", "mate50", "matex", "matepad")),
+        ("Pura / P 系列", ("pura", "p60", "p70", "p50")),
+        ("nova 系列", ("nova",)),
+        ("畅享系列", ("畅享",)),
+        ("Watch·手环穿戴", ("watch", "手环", "手表", "band")),
+        ("FreeBuds·音频声学", ("freebuds", "freelace", "耳机", "音箱", "sound")),
+        ("平板与笔记本", ("pad", "平板", "电脑")),
+        ("路由与全屋智能", ("路由", "router", "全屋", "鸿蒙智家", "门锁", "智慧屏")),
+    ]
+    counts: Dict[str, int] = {}
+    for s in skus:
+        nm = str(s.get("name") or s.get("商品名称") or "").strip()
+        nm_low = nm.lower()
+        gpc = str(s.get("gpc_category") or s.get("品类/GPC") or "").strip()
+        bucket = ""
+        for label, keys in rules:
+            if any(k in nm_low for k in keys):
+                bucket = label
+                break
+        if not bucket:
+            if gpc and gpc != "-":
+                leaf = gpc.split("/")[-1].strip()
+                bucket = leaf[:14] if leaf else "其他细分品类"
+            else:
+                bucket = "其他配件与衍生品"
+        counts[bucket] = counts.get(bucket, 0) + 1
+    ranked = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
+    if len(ranked) > 10:
+        head = ranked[:9]
+        other_sum = sum(v for _, v in ranked[9:])
+        head.append(("其他细分系列", other_sum))
+        ranked = head
+    return [{"series": k, "count": v} for k, v in ranked if v > 0]
+
+
 def _chart_block(title: str, chart_type: str, spec: Dict[str, Any]) -> str:
     spec_json = html.escape(json.dumps(spec, ensure_ascii=False), quote=True)
     return (
@@ -68,11 +114,77 @@ def render_goods_board_html(payload: Mapping[str, Any]) -> str:
                 },
             )
         )
-    if model.get("brands"):
-        top_b = model["brands"][:10][::-1]
+    lc = model.get("launch_cadence") if isinstance(model.get("launch_cadence"), Mapping) else {}
+    lc_series = list(lc.get("series") or [])
+    if lc_series and int(lc.get("dated_count") or 0) >= 2:
+        gran_lbl = "月度" if lc.get("granularity") == "month" else "年度"
+        charts.append(
+            _chart_block(
+                f"SKU 上架时间与发布波次（{gran_lbl}，有效上架日期 {lc.get('dated_count', 0)} 条）",
+                "bar",
+                {
+                    "type": "bar",
+                    "orient": "v",
+                    "names": [str(x["period"]) for x in lc_series],
+                    "values": [int(x["count"]) for x in lc_series],
+                    "unit": "款",
+                },
+            )
+        )
+    if model.get("category_dist"):
+        top_cat = list(model["category_dist"])[:8][::-1]
+        charts.append(
+            _chart_block(
+                "细分商品类目（GPC）分布 TOP8",
+                "bar",
+                {
+                    "type": "bar",
+                    "orient": "h",
+                    "names": [str(c["category"])[:22] for c in top_cat],
+                    "values": [int(c["count"]) for c in top_cat],
+                    "unit": "条",
+                },
+            )
+        )
+    brands_list = list(model.get("brands") or [])
+    skus_list = list(model.get("skus") or [])
+    if len(brands_list) > 1:
+        top_b = brands_list[:10][::-1]
         charts.append(
             _chart_block(
                 "头部品牌 SKU 份额分布 TOP10" if is_market else "识别品牌商品数分布",
+                "bar",
+                {
+                    "type": "bar",
+                    "orient": "h",
+                    "names": [str(b["brand"])[:18] for b in top_b],
+                    "values": [int(b["count"]) for b in top_b],
+                    "unit": "款",
+                },
+            )
+        )
+    elif len(skus_list) >= 5:
+        series_dist = _classify_sku_series(skus_list)
+        if len(series_dist) >= 3:
+            top_ser = series_dist[:10][::-1]
+            charts.append(
+                _chart_block(
+                    "主营商品系列/细分品类分布",
+                    "bar",
+                    {
+                        "type": "bar",
+                        "orient": "h",
+                        "names": [str(x["series"])[:18] for x in top_ser],
+                        "values": [int(x["count"]) for x in top_ser],
+                        "unit": "款",
+                    },
+                )
+            )
+    elif brands_list and not charts:
+        top_b = brands_list[:10][::-1]
+        charts.append(
+            _chart_block(
+                "识别品牌商品数分布",
                 "bar",
                 {
                     "type": "bar",
@@ -145,7 +257,7 @@ def render_goods_board_html(payload: Mapping[str, Any]) -> str:
         )
 
     if is_market:
-        sku_head = "<tr><th>商品名称</th><th>品牌</th><th>所属企业</th><th>价格</th><th>品类/GPC</th><th>来源</th></tr>"
+        sku_head = "<tr><th>商品名称</th><th>品牌</th><th>所属企业</th><th>价格</th><th>品类/GPC</th><th>上架日期</th><th>来源</th></tr>"
         sku_rows_html = "".join(
             f'<tr data-src="{_esc(s["source"])}">'
             f'<td><strong>{_esc(s["name"])}</strong></td>'
@@ -153,18 +265,38 @@ def render_goods_board_html(payload: Mapping[str, Any]) -> str:
             f'<td>{_esc(s.get("enterprise", "-"))}</td>'
             f'<td><code>{_esc(s["price_display"])}</code></td>'
             f'<td>{_esc(s.get("gpc_category", "-"))}</td>'
+            f'<td>{_esc(s.get("listed_date", "-"))}</td>'
             f'<td><span class="badge">{_esc(s["source"])}</span></td></tr>'
             for s in model.get("skus") or []
-        ) or '<tr><td colspan="6" style="color:#64748b;">当前未返回 SKU 商品样本明细。</td></tr>'
+        ) or '<tr><td colspan="7" style="color:#64748b;">当前未返回 SKU 商品样本明细。</td></tr>'
     else:
-        sku_head = "<tr><th>商品名称</th><th>价格</th><th>来源</th></tr>"
-        sku_rows_html = "".join(
-            f'<tr data-src="{_esc(s["source"])}">'
-            f'<td><strong>{_esc(s["name"])}</strong></td>'
-            f'<td><code>{_esc(s["price_display"])}</code></td>'
-            f'<td><span class="badge">{_esc(s["source"])}</span></td></tr>'
-            for s in model.get("skus") or []
-        ) or '<tr><td colspan="3" style="color:#64748b;">当前未返回 SKU 商品样本明细。</td></tr>'
+        has_ent_rich = any(
+            s.get("brand") not in (None, "", "-")
+            or s.get("gpc_category") not in (None, "", "-")
+            or s.get("listed_date") not in (None, "", "-")
+            for s in (model.get("skus") or [])
+        )
+        if has_ent_rich:
+            sku_head = "<tr><th>商品名称</th><th>品牌</th><th>品类/GPC</th><th>价格</th><th>上架日期</th><th>来源</th></tr>"
+            sku_rows_html = "".join(
+                f'<tr data-src="{_esc(s["source"])}">'
+                f'<td><strong>{_esc(s["name"])}</strong></td>'
+                f'<td>{_esc(s.get("brand", "-"))}</td>'
+                f'<td>{_esc(s.get("gpc_category", "-"))}</td>'
+                f'<td><code>{_esc(s["price_display"])}</code></td>'
+                f'<td>{_esc(s.get("listed_date", "-"))}</td>'
+                f'<td><span class="badge">{_esc(s["source"])}</span></td></tr>'
+                for s in model.get("skus") or []
+            ) or '<tr><td colspan="6" style="color:#64748b;">当前未返回 SKU 商品样本明细。</td></tr>'
+        else:
+            sku_head = "<tr><th>商品名称</th><th>价格</th><th>来源</th></tr>"
+            sku_rows_html = "".join(
+                f'<tr data-src="{_esc(s["source"])}">'
+                f'<td><strong>{_esc(s["name"])}</strong></td>'
+                f'<td><code>{_esc(s["price_display"])}</code></td>'
+                f'<td><span class="badge">{_esc(s["source"])}</span></td></tr>'
+                for s in model.get("skus") or []
+            ) or '<tr><td colspan="3" style="color:#64748b;">当前未返回 SKU 商品样本明细。</td></tr>'
 
     chan_rows_html = "".join(
         f'<tr><td><strong>{_esc(c["shop_name"])}</strong></td>'
@@ -186,22 +318,24 @@ def render_goods_board_html(payload: Mapping[str, Any]) -> str:
     cross_rows = [c for c in (forensics.get("cross_verifications") or []) if isinstance(c, Mapping)] if deep_on else []
     forensics_html = ""
     if findings or cross_rows:
-        f_tr = "".join(
-            f'<tr><td><span class="badge">{_esc(f.get("layer"))}</span></td><td><strong>{_esc(f.get("title"))}</strong></td>'
-            f'<td>{_esc(f.get("risk_level"))}</td><td>{_esc(f.get("evidence"))}</td><td>{_esc(f.get("action"))}</td></tr>'
-            for f in findings
-        )
+        f_tbl = ""
+        if findings:
+            f_tr = "".join(
+                f'<tr><td><span class="badge">{_esc(f.get("layer"))}</span></td><td><strong>{_esc(f.get("title"))}</strong></td>'
+                f'<td>{_esc(f.get("risk_level"))}</td><td>{_esc(f.get("evidence"))}</td><td>{_esc(f.get("action"))}</td></tr>'
+                for f in findings
+            )
+            f_tbl = f'<table><thead><tr><th>维度</th><th>核查事项</th><th>关注级别</th><th>客观事实依据</th><th>选品建议</th></tr></thead><tbody>{f_tr}</tbody></table>'
         c_tbl = ""
         if deep_on and cross_rows:
             c_tr = "".join(
                 f'<tr><td><strong>{_esc(c.get("核验维度"))}</strong></td><td><code>{_esc(c.get("来源") or c.get("来源MCP"))}</code></td><td>{_esc(c.get("核查结果"))}</td><td><span class="badge">{_esc(c.get("关注级别"))}</span></td></tr>'
                 for c in cross_rows
             )
-            c_tbl = f'<div class="panel-title" style="margin-top:14px;">商标与专利自主护城河核验</div><table><thead><tr><th>核验维度</th><th>数据来源</th><th>核查结果</th><th>关注级别</th></tr></thead><tbody>{c_tr}</tbody></table>'
+            c_tbl = f'<div class="panel-title" style="margin-top:14px;">商标与专利权属核验</div><table><thead><tr><th>核验维度</th><th>数据来源</th><th>核查结果</th><th>关注级别</th></tr></thead><tbody>{c_tr}</tbody></table>'
         forensics_html = (
-            '<div class="card"><div class="panel-title">商品价格带离散与竞争结构研判</div>'
-            f'<table><thead><tr><th>维度</th><th>研判主题</th><th>关注级别</th><th>客观事实依据</th><th>选品建议</th></tr></thead><tbody>{f_tr}</tbody></table>'
-            f'{c_tbl}</div>'
+            '<div class="card"><div class="panel-title">商品价格、上架时间与品牌分布</div>'
+            f'{f_tbl}{c_tbl}</div>'
         )
 
     title_suffix = "市场品类价格带与选品分析看板" if is_market else "商品选品与渠道价格带看板"
@@ -255,8 +389,6 @@ table{{width:100%;border-collapse:collapse;font-size:13px;}}th{{background:var(-
   </div>
 </div>
 <div class="wrap">
-  {hygiene_html}
-  {disc_html}
   <div class="kpi-grid">{kpi_html}</div>
   {quartile_card_html}
   {charts_html}

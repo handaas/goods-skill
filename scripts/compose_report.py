@@ -40,6 +40,7 @@ def html_to_pdf(h, p): return None
 
 
 
+from common import billing_unconfirmed
 from common import REPORT_BANNER, REPORT_TYPE, attach_pagination, call_tool_once, collect_detail_pages, json_dumps, load_json_file, paid_call_scope, print_json
 import mcp_client
 from goods_conclusions import synthesize_goods_conclusions
@@ -51,6 +52,19 @@ from goods_catalog_model import build_goods_catalog_model
 from goods_hygiene import clean_goods_payload, summarize_hygiene
 from goods_cross_probe import probe_goods_cross
 from goods_forensics import analyze_goods_forensics
+from goods_scenarios import (
+    build_compare_dry_run_payload,
+    build_overseas_market_dry_run_payload,
+    clamp_enterprise_products_page_size,
+    collect_compare_payload,
+    product_page_limits,
+    collect_overseas_market_payload,
+    collect_pages_tolerant,
+    get_scenario_meta,
+    goods_pagination_note,
+    parse_peer_list,
+    resolve_scenario_mode,
+)
 from deliver_goods_workbook import build_goods_workbook
 from deliver_goods_board import write_goods_board_html
 
@@ -71,31 +85,26 @@ def _safe_filename(name: str) -> str:
 
 
 def generate_deliverables(payload: Dict[str, Any], out_dir: pathlib.Path) -> List[Dict[str, str]]:
-    """Produce Goods Selection Workbook (.xlsx) and Selection Board HTML (Enterprise & Market Category modes)."""
+    """Produce V3 Institutional Word Report (.docx) for all goods-skill modes (no retired HTML/Excel/MD/PDF)."""
     out_dir.mkdir(parents=True, exist_ok=True)
     subject = payload.get("subject") or {}
     core = payload.setdefault("core_analysis", {})
-    if "goods_catalog" not in core:
+    mode = resolve_scenario_mode(payload)
+    if mode in ("enterprise", "market_category") and "goods_catalog" not in core:
         core["goods_catalog"] = build_goods_catalog_model(
             payload, dry_run=bool((payload.get("data_source") or {}).get("dry_run"))
         )
-    is_market = subject.get("mode") == "market_category"
-    safe_name = _safe_filename(str(subject.get("enterprise") or subject.get("keywords") or subject.get("match_raw") or ("品类选品" if is_market else "目标企业")))
-    if is_market:
-        xlsx_path = out_dir / f"品类价格带与选品台账_{safe_name}.xlsx"
-        html_path = out_dir / f"品类价格带与选品看板_{safe_name}.html"
-        xlsx_title = "品类价格带与选品台账（Excel）"
-        html_title = "品类价格带与选品分析看板（HTML）"
-    else:
-        xlsx_path = out_dir / f"商品选品与价格台账_{safe_name}.xlsx"
-        html_path = out_dir / f"商品选品与渠道看板_{safe_name}.html"
-        xlsx_title = "商品选品与价格台账（Excel）"
-        html_title = "商品选品与渠道价格带看板（HTML）"
-    build_goods_workbook(payload, xlsx_path)
-    write_goods_board_html(payload, html_path)
+    meta = get_scenario_meta(mode)
+    safe_name = _safe_filename(
+        str(subject.get("enterprise") or subject.get("keywords") or subject.get("match_raw") or ("品类选品" if mode == "market_category" else "目标企业"))
+    )
+    docx_path = out_dir / f"{meta['docx_prefix']}_{safe_name}.docx"
+    from deliver_goods_scenarios import build_goods_scenario_docx
+    from report_layout_flow import apply_institutional_docx_flow
+    build_goods_scenario_docx(payload, docx_path)
+    apply_institutional_docx_flow(docx_path, payload)
     deliverables = [
-        {"kind": "xlsx", "title": xlsx_title, "path": str(xlsx_path)},
-        {"kind": "board_html", "title": html_title, "path": str(html_path)},
+        {"kind": "docx", "title": f"{meta['docx_prefix']}（Word）", "path": str(docx_path)},
     ]
     payload["deliverables"] = deliverables
     return deliverables
@@ -177,8 +186,16 @@ def _int(value: Any) -> Optional[int]:
 
 
 def _safe_call(tool: str, arguments: Dict[str, Any]) -> Any:
+    args = dict(arguments)
+    if tool == T_ENTERPRISE_PRODUCTS:
+        args["pageSize"] = clamp_enterprise_products_page_size(
+            args.get("pageSize"), product_type=args.get("productType", "retail"),
+        )
     try:
-        result = call_tool_once(mcp_client.call_tool, tool, arguments)
+        result = call_tool_once(mcp_client.call_tool, tool, args)
+        pending = billing_unconfirmed(result)
+        if pending:
+            return pending
         if _is_api_error(result):
             return {"_error": "API错误"}
         return result
@@ -258,7 +275,7 @@ def build_subject(raw: str, resolved: Mapping[str, Any], keyword_type: str) -> D
     }
 
 
-def build_metrics(search_total: Any, profile: Mapping[str, Any], channel_total: Any) -> List[Dict[str, Any]]:
+def build_metrics(search_total: Any, profile: Mapping[str, Any], channel_total: Any, selectors: Optional[Mapping[str, Any]] = None) -> List[Dict[str, Any]]:
     metrics: List[Dict[str, Any]] = []
     if search_total is not None:
         metrics.append({"label": "商品检索结果", "value": _text(search_total), "hint": "本次商品搜索命中数"})
@@ -266,10 +283,15 @@ def build_metrics(search_total: Any, profile: Mapping[str, Any], channel_total: 
     if _is_error(p):
         p = {}
     profile_total = _safe_total(p)
-    if profile_total is not None and not metrics:
-        metrics.append({"label": "电商商品数", "value": _text(profile_total), "hint": "企业电商商品明细总数"})
-    elif profile_total is not None:
-        metrics.append({"label": "电商商品数", "value": _text(profile_total), "hint": "企业电商商品明细总数"})
+    sel = selectors or {}
+    is_retail_prof = sel.get("search_source") == "retail" and sel.get("profile_source") != "overseas"
+    if profile_total is not None:
+        ecom_tot = sel.get("ecommerce_total")
+        if is_retail_prof:
+            hint_txt = f"企业零售条码商品目录总数（电商目录另含 {ecom_tot} 条）" if ecom_tot is not None else "企业零售条码商品目录总数"
+            metrics.append({"label": "企业零售商品数", "value": _text(profile_total), "hint": hint_txt})
+        else:
+            metrics.append({"label": "电商商品数", "value": _text(profile_total), "hint": "企业电商商品明细总数"})
     if channel_total is not None:
         metrics.append({"label": "店铺/渠道数", "value": _text(channel_total), "hint": "电商店铺或网店数量"})
 
@@ -314,34 +336,62 @@ def build_core_analysis(
     trend: Any,
     selectors: Mapping[str, Any],
 ) -> Dict[str, Any]:
-    # 商品明细：goods_enterprise_products 返回 {resultList:[{goodsName,
-    # goodsPrice, goodsSource, goodsImageLink}], total}. goods_search 返回相同字段，
-    # 但按企业名查询通常返回"产品不存在"，因此商品明细以 profile 为主、search 为辅。
+    # 商品明细：兼容 retail (commodityName/commodityBrand/commodityListedDate/commodityGPCPathList)
+    # 与 ecommerce (goodsName/goodsPrice/goodsSource)。
     profile_total = _safe_total(profile) if isinstance(profile, dict) else None
+    retail_profile = selectors.get("search_source") == "retail" and selectors.get("profile_source") != "overseas"
     primary_list = profile if (profile and not _is_error(profile)) else search
     goods_rows: List[Dict[str, Any]] = []
+    retail_brand_counts: Dict[str, int] = {}
+    retail_brand_gpcs: Dict[str, List[str]] = {}
+    expected_subject = _text(selectors.get("enterprise"))
+
     for item in _first_list(primary_list):
         if not isinstance(item, dict):
             continue
-        # 兼容两种来源：profile(goodsName/goodsPrice/goodsSource) 与 search（同字段）。
-        name = item.get("goodsName") or item.get("name") or item.get("productName")
+        name = item.get("goodsName") or item.get("commodityName") or item.get("name") or item.get("productName")
         if not name:
             continue
+        raw_brand = _text(item.get("commodityBrand") or item.get("brand"))
+        raw_gpc = _extract_gpc_label(item)
+        raw_listed = _text(item.get("commodityListedDate"))
+        if raw_listed in ("", "--"):
+            raw_listed = "-"
+        raw_code = _text(item.get("commodityCode")) or "-"
+        raw_price = item.get("goodsPrice") if item.get("goodsPrice") is not None else item.get("price")
+        raw_src = _text(item.get("goodsSource") or item.get("source") or item.get("eshopSource"))
+        if not raw_src or raw_src == "-":
+            raw_src = "零售条码商品" if (item.get("commodityCode") or item.get("commodityName")) else "-"
+        if raw_brand and raw_brand != "-":
+            retail_brand_counts[raw_brand] = retail_brand_counts.get(raw_brand, 0) + 1
+            if raw_gpc and raw_gpc != "-":
+                retail_brand_gpcs.setdefault(raw_brand, [])
+                if raw_gpc not in retail_brand_gpcs[raw_brand]:
+                    retail_brand_gpcs[raw_brand].append(raw_gpc)
         goods_rows.append({
             "商品名称": _text(name) or "-",
-            "价格": _goods_price_text(item.get("goodsPrice") if item.get("goodsPrice") is not None else item.get("price")),
-            "来源": _text(item.get("goodsSource") or item.get("source") or item.get("eshopSource")) or "-",
+            "品牌": raw_brand or "-",
+            "品类/GPC": raw_gpc or "-",
+            "价格": _goods_price_text(raw_price) if raw_price not in (None, "") else "-",
+            "上架日期": raw_listed,
+            "商品条码": raw_code,
+            "来源": raw_src,
         })
 
-    # 商品画像 KV（基于 profile 汇总：商品总数 + 价格带 + 来源平台）。
+    # 商品画像 KV（基于 profile 汇总：商品总数 + 价格带 + 上架跨度 + 来源平台）。
     profile_kv: Dict[str, Any] = {}
     if profile_total is not None:
-        profile_kv["电商商品总数"] = _text(profile_total)
+        profile_kv["商品总数" if retail_profile else "电商商品总数"] = _text(profile_total)
+    if selectors.get("ecommerce_total") is not None:
+        profile_kv["电商目录商品总数"] = _text(selectors.get("ecommerce_total"))
     if goods_rows:
-        prices = [p for p in (_goods_price_value(r.get("价格")) for r in goods_rows) if p is not None]
+        prices = [p for p in (_goods_price_value(r.get("价格")) for r in goods_rows) if p is not None and p > 0]
         if prices:
             profile_kv["样本价格区间"] = f"{min(prices):g}~{max(prices):g}元"
             profile_kv["样本均价"] = f"{sum(prices) / len(prices):.1f}元"
+        listed_dates = sorted(str(r.get("上架日期")) for r in goods_rows if r.get("上架日期") and str(r.get("上架日期")) not in ("-", "--"))
+        if listed_dates:
+            profile_kv["有效上架日期样本"] = f"{len(listed_dates)}/{len(goods_rows)} 条（{listed_dates[0]} ~ {listed_dates[-1]}）"
         sources = [str(r.get("来源")) for r in goods_rows if r.get("来源") and r.get("来源") != "-"]
         if sources:
             uniq = []
@@ -350,29 +400,37 @@ def build_core_analysis(
                     uniq.append(s)
             profile_kv["样本来源"] = "、".join(uniq[:8])
 
-    # 品牌分析：goods_brand view=brand_detail 返回 {brandsCount, brandsList:[{name,
-    # productCount, logo, mainProducts}]}.
+    # 品牌分析：优先使用零售条码实采且归属本主体的品牌；若无则采信 goods_brand。
     brand_kv: Dict[str, Any] = {}
     brand_rows: List[Dict[str, Any]] = []
     b = brand if isinstance(brand, dict) and not _is_error(brand) else {}
     brand_subject = _text(b.get("enterpriseName") or b.get("companyName"))
-    expected_subject = _text(selectors.get("enterprise"))
     brand_evidence_status = (
         "verified_subject_relation"
         if brand_subject and expected_subject and brand_subject.strip() == expected_subject.strip()
         else "unverified_subject_relation"
     )
-    if b.get("brandsCount") is not None:
-        brand_kv["品牌数量"] = _text(b.get("brandsCount"))
-    brand_items = b.get("brandsList") or _first_list(brand)
-    for bi in brand_items:
-        if not isinstance(bi, dict):
-            continue
-        brand_rows.append({
-            "品牌名称": _text(bi.get("name")) or "-",
-            "商品数": _text(bi.get("productCount")) or "-",
-            "主营产品": _join_list(bi.get("mainProducts")) or "-",
-        })
+    if retail_brand_counts:
+        brand_evidence_status = "verified_subject_relation"
+        brand_kv["品牌数量"] = str(len(retail_brand_counts))
+        for bname, cnt in sorted(retail_brand_counts.items(), key=lambda kv: (-kv[1], kv[0])):
+            brand_rows.append({
+                "品牌名称": bname,
+                "商品数": str(cnt),
+                "主营产品": "、".join(retail_brand_gpcs.get(bname, [])[:3]) or "-",
+            })
+    else:
+        if b.get("brandsCount") is not None:
+            brand_kv["品牌数量"] = _text(b.get("brandsCount"))
+        brand_items = b.get("brandsList") or _first_list(brand)
+        for bi in brand_items:
+            if not isinstance(bi, dict):
+                continue
+            brand_rows.append({
+                "品牌名称": _text(bi.get("name")) or "-",
+                "商品数": _text(bi.get("productCount")) or "-",
+                "主营产品": _join_list(bi.get("mainProducts")) or "-",
+            })
 
     # 价格分析表（store_hot_items / enterprise_monthly_sales；字段未统一，保留兼容）。
     price_rows: List[Dict[str, Any]] = []
@@ -418,7 +476,7 @@ def build_core_analysis(
 
     # 商品画像 KV
     if profile_kv:
-        sections.append({"key": "product_profile", "title": "商品画像", "kind": "kv", "note": "企业电商商品画像概览"})
+        sections.append({"key": "product_profile", "title": "商品画像", "kind": "kv", "note": "企业商品画像概览"})
 
     # 品牌分析（bar 优先，无 list 时用 KV）
     if brand_rows:
@@ -450,8 +508,10 @@ def build_core_analysis(
 
     # 商品明细（profile 主导）
     if goods_rows:
-        sections.append({"key": "search_records", "title": "电商商品明细", "kind": "table",
-                         "note": f"企业电商商品 {profile_total if profile_total is not None else '若干'} 条，本次采集展示 {len(goods_rows)} 条样本",
+        label = "零售商品" if retail_profile else "电商商品"
+        disclosed = f"来源披露 {profile_total} 条" if profile_total is not None else "总量待核实"
+        sections.append({"key": "search_records", "title": f"{label}明细", "kind": "table",
+                         "note": f"{disclosed}，本次采集展示 {len(goods_rows)} 条样本",
                          "columns": [("商品名称", "商品名称"), ("价格", "价格"), ("来源", "来源")]})
 
     return {
@@ -609,7 +669,7 @@ def build_insights(subject: Mapping[str, Any], core: Mapping[str, Any], metrics:
         ta = _trend_analysis(trend_rows, "销售额")
         if ta:
             insights.append({
-                "feature": "销售趋势研判",
+                "feature": "销售趋势",
                 "evidence": f"销售额峰值出现在“{ta['peak_period']}”（{ta['peak_value']:.0f}），近月{ta['direction']}，{ta.get('yoy', '')}。",
                 "interpretation": "环比上升通常反映需求走强或营销活动见效；下降需结合季节性与促销节点排查，并关注库存与备货节奏。",
             })
@@ -908,11 +968,11 @@ def _assemble_market_category_report(
             "上架日期": _text(p_item.get("commodityListedDate")) or "-",
             "商品条码": _text(p_item.get("commodityCode")) or "-",
         })
-        if len(sku_rows) >= 35:
+        if len(sku_rows) >= 60:
             break
 
     for r_item in retail_items:
-        if len(sku_rows) >= 50:
+        if len(sku_rows) >= 120:
             break
         nm = _text(r_item.get("commodityName") or r_item.get("goodsName") or r_item.get("name"))
         if not nm:
@@ -1135,7 +1195,7 @@ def build_market_category_payload(
     category: Optional[str] = None,
     sales_level: Optional[str] = None,
     page_size: int = 50,
-    max_pages: int = 1,
+    max_pages: int = 6,
 ) -> Dict[str, Any]:
     """Market Category Price-Band & Product Selection Mode (single-MCP closed loop on goods-mcp-server)."""
     from collections import Counter
@@ -1146,11 +1206,11 @@ def build_market_category_payload(
     ps = min(max(page_size or 50, 1), 50)
     hygiene_audits: List[Dict[str, Any]] = []
 
-    # 1. Retail catalog search (up to 50 SKUs per page)
-    retail_raw = collect_detail_pages(
+    # 1. Retail catalog search (multi-page, tolerant to upstream approximate total drift)
+    retail_raw = collect_pages_tolerant(
         _safe_call, T_SEARCH,
         {"matchKeyword": kw, "source": "retail", "pageSize": ps},
-        get_rows=_first_list, get_total=_safe_total, is_error=_is_api_error, max_pages=max_pages,
+        max_pages=max_pages, page_size=ps, allow_total_jitter=True,
     )
     retail_clean, r_aud = clean_goods_payload(
         retail_raw, dataset="品类零售商品检索", key_fields=("commodityCode", "commodityName", "entName")
@@ -1159,15 +1219,15 @@ def build_market_category_payload(
     retail_items = [x for x in _first_list(retail_clean) if isinstance(x, dict)]
     retail_total = _int(_safe_total(retail_raw))
 
-    # 2. Overseas store search (supports platform / category / sales_level selectors)
-    ov_args: Dict[str, Any] = {"matchKeyword": kw, "source": "overseas", "pageIndex": 1, "pageSize": min(ps, 30)}
+    # 2. Overseas store search (multi-page up to 2 pages, supports platform / category / sales_level selectors)
+    ov_args: Dict[str, Any] = {"matchKeyword": kw, "source": "overseas", "pageSize": min(ps, 20)}
     if platform:
         ov_args["eshopSource"] = platform.strip()
     if category:
         ov_args["eshopCategories"] = category.strip()
     if sales_level:
         ov_args["eshopSalesLevel"] = sales_level.strip()
-    ov_raw = _safe_call(T_SEARCH, ov_args)
+    ov_raw = collect_pages_tolerant(_safe_call, T_SEARCH, ov_args, max_pages=min(max_pages, 2), page_size=min(ps, 20), allow_total_jitter=True)
     overseas_stores = [x for x in _first_list(ov_raw) if isinstance(x, dict)]
 
     # 3. Discover top category enterprises from retail_items + goods_enterprise_search
@@ -1176,38 +1236,44 @@ def build_market_category_payload(
         ent = _text(item.get("entName"))
         if ent and ent != "-":
             ent_counts[ent] += 1
-    top_ents = [ent for ent, _ in ent_counts.most_common(6)]
+    top_ents = [ent for ent, _ in ent_counts.most_common(10)]
 
-    if len(top_ents) < 5:
+    if len(top_ents) < 6:
         ent_search = _safe_call(T_ENT_SEARCH, {"matchKeyword": kw, "pageIndex": 1, "pageSize": 10})
         for er in _first_list(ent_search):
             if isinstance(er, dict):
                 nm = _text(er.get("name"))
                 if nm and nm != "-" and nm not in top_ents:
                     top_ents.append(nm)
-            if len(top_ents) >= 6:
+            if len(top_ents) >= 10:
                 break
 
-    # 4. Sample real ecommerce prices & domestic channels from top representative enterprises (max 5 for prices, 3 for channels)
+    # 4. Sample real ecommerce prices (strictly pageSize <= 10, 2 pages/enterprise) & domestic channels
     tokens = _keyword_match_tokens(kw)
     matched_priced: List[Dict[str, Any]] = []
     fallback_priced: List[Dict[str, Any]] = []
     domestic_stores: List[Dict[str, Any]] = []
 
-    for idx, ent_name in enumerate(top_ents[:5]):
-        ep_raw = _safe_call(T_ENTERPRISE_PRODUCTS, {
-            "matchKeyword": ent_name,
-            "productType": "ecommerce",
-            "keywordType": "name",
-            "pageIndex": 1,
-            "pageSize": 20,
-        })
+    for idx, ent_name in enumerate(top_ents[:8]):
+        ep_raw = collect_pages_tolerant(
+            _safe_call,
+            T_ENTERPRISE_PRODUCTS,
+            {
+                "matchKeyword": ent_name,
+                "productType": "ecommerce",
+                "keywordType": "name",
+                "pageSize": 10,
+            },
+            max_pages=2,
+            page_size=10,
+            allow_total_jitter=True,
+        )
         ep_clean, ep_aud = clean_goods_payload(
             ep_raw, dataset=f"标价抽样({ent_name[:12]})",
             key_fields=("goodsName", "productName", "name"),
             price_fields=("goodsPrice", "price", "salePrice"),
         )
-        if ep_aud.get("raw_records", 0) > 0:
+        if ep_aud.get("raw_count", 0) > 0:
             hygiene_audits.append(ep_aud)
         for item in _first_list(ep_clean):
             if not isinstance(item, dict):
@@ -1223,7 +1289,7 @@ def build_market_category_payload(
             else:
                 fallback_priced.append(rec)
 
-        if idx < 3:
+        if idx < 4:
             ch_raw = _safe_call(T_CHANNEL, {
                 "matchKeyword": ent_name,
                 "source": "domestic_store",
@@ -1237,10 +1303,10 @@ def build_market_category_payload(
                     crec["_enterprise"] = ent_name
                     domestic_stores.append(crec)
 
-    # Prefer keyword-matched priced SKUs; only backfill if matched count < 5
-    priced_items = matched_priced[:40]
-    if len(priced_items) < 5 and fallback_priced:
-        priced_items.extend(fallback_priced[: max(0, 15 - len(priced_items))])
+    # Prefer keyword-matched priced SKUs; backfill only if matched count < 10
+    priced_items = matched_priced[:60]
+    if len(priced_items) < 10 and fallback_priced:
+        priced_items.extend(fallback_priced[: max(0, 25 - len(priced_items))])
 
     return _assemble_market_category_report(
         keyword=kw,
@@ -1272,7 +1338,7 @@ def build_payload(raw: str, keyword_type: str, opts: Mapping[str, Any]) -> Dict[
     data_source.pagination, and identical paid requests within this run are
     deduplicated via call_tool_once.
     """
-    max_pages = opts.get("max_pages", 1)
+    max_pages = opts.get("max_pages", 6)
     if isinstance(max_pages, bool) or not isinstance(max_pages, int) or max_pages < 1:
         raise ValueError("max_pages 必须为正整数")
     resolved = resolve_enterprise_name(raw)
@@ -1288,56 +1354,85 @@ def build_payload(raw: str, keyword_type: str, opts: Mapping[str, Any]) -> Dict[
         "enterprise": enterprise,
     }
     page_size = opts.get("page_size") or 50
+    retail_size = clamp_enterprise_products_page_size(opts.get("page_size"))
+    ecom_size = clamp_enterprise_products_page_size(opts.get("page_size"), product_type="ecommerce")
+    retail_tail = bool(opts.get("retail_tail"))
 
     search: Any = {}
     if selectors["search_source"] == "overseas":
-        search = collect_detail_pages(_safe_call, T_SEARCH, {
-            "matchKeyword": enterprise, "source": "overseas", "pageSize": page_size,
-        }, get_rows=_first_list, get_total=_safe_total, is_error=_is_api_error, max_pages=max_pages)
+        search = collect_pages_tolerant(_safe_call, T_SEARCH, {
+            "matchKeyword": enterprise, "source": "overseas", "pageSize": min(page_size, 20),
+        }, max_pages=max_pages, page_size=min(page_size, 20), allow_total_jitter=True)
 
-    # Enterprise-scoped products replace the removed goods_profile tool.
     profile: Any = {}
+    ecom_probe: Dict[str, Any] = {}
     fallback_notes: List[str] = []
     if selectors["profile_source"] == "overseas":
-        # Overseas product lookup requires a store id; the caller's keyword is
-        # passed verbatim and the report labels this limitation.
-        profile = collect_detail_pages(_safe_call, T_OVERSEAS_PRODUCTS, {
-            "storeId": enterprise, "pageSize": page_size,
-        }, get_rows=_first_list, get_total=_safe_total, is_error=_is_api_error, max_pages=max_pages)
+        # Overseas product lookup requires a store id; handle upstream 21008 gracefully.
+        profile = collect_pages_tolerant(_safe_call, T_OVERSEAS_PRODUCTS, {
+            "storeId": enterprise, "pageSize": min(page_size, 50),
+        }, max_pages=max_pages, page_size=min(page_size, 50), allow_total_jitter=True)
     else:
         product_type = "retail" if selectors["search_source"] == "retail" else "ecommerce"
-        profile = collect_detail_pages(_safe_call, T_ENTERPRISE_PRODUCTS, {
+        ep_page_size = retail_size if product_type == "retail" else ecom_size
+        profile = collect_pages_tolerant(_safe_call, T_ENTERPRISE_PRODUCTS, {
             "matchKeyword": enterprise, "productType": product_type,
-            "keywordType": keyword_type, "pageSize": page_size,
-        }, get_rows=_first_list, get_total=_safe_total, is_error=_is_api_error, max_pages=max_pages)
-        # Auto-fallback: when caller didn't force --source and retail returns 0 rows, try ecommerce products
-        if not opts.get("source") and product_type == "retail" and not _first_list(profile):
-            ecom_profile = collect_detail_pages(_safe_call, T_ENTERPRISE_PRODUCTS, {
+            "keywordType": keyword_type, "pageSize": ep_page_size,
+        }, max_pages=max_pages, page_size=ep_page_size, allow_total_jitter=True, stratify=True,
+            retail_tail=retail_tail)
+        # Auto-fallback when no source was specified and the retail catalog is empty.
+        can_probe_ecommerce = (
+            not opts.get("source")
+            and product_type == "retail"
+            and profile.get("billing_status") != "unconfirmed"
+        )
+        if can_probe_ecommerce and not _first_list(profile):
+            ecom_profile = collect_pages_tolerant(_safe_call, T_ENTERPRISE_PRODUCTS, {
                 "matchKeyword": enterprise, "productType": "ecommerce",
-                "keywordType": keyword_type, "pageSize": page_size,
-            }, get_rows=_first_list, get_total=_safe_total, is_error=_is_api_error, max_pages=max_pages)
+                "keywordType": keyword_type, "pageSize": ecom_size,
+            }, max_pages=max_pages, page_size=ecom_size, allow_total_jitter=True, stratify=True)
             if _first_list(ecom_profile):
                 profile = ecom_profile
                 selectors["search_source"] = "ecommerce"
-                fallback_notes.append("零售商品口径无记录，已自动切换电商商品口径（ecommerce）补采")
+                fallback_notes.append("零售商品口径无记录，已自动切换电商商品口径补采")
+        elif can_probe_ecommerce:
+            # Capture the independent ecommerce total and available price observations.
+            ecom_probe = collect_pages_tolerant(_safe_call, T_ENTERPRISE_PRODUCTS, {
+                "matchKeyword": enterprise, "productType": "ecommerce",
+                "keywordType": keyword_type, "pageSize": ecom_size,
+            }, max_pages=min(max_pages, 2), page_size=ecom_size, allow_total_jitter=True)
+            etot = _safe_total(ecom_probe)
+            if etot is not None:
+                selectors["ecommerce_total"] = etot
+            priced_ecom = [
+                x for x in _first_list(ecom_probe)
+                if isinstance(x, dict) and (_goods_price_value(x.get("goodsPrice") or x.get("price")) or 0) > 0
+            ]
+            if not retail_tail and priced_ecom and isinstance(profile, dict) and isinstance(profile.get("resultList"), list):
+                profile["resultList"] = list(profile["resultList"]) + priced_ecom
 
     brand = _safe_call(T_BRAND, {
         "matchKeyword": enterprise, "view": selectors["brand_view"],
         "keywordType": keyword_type,
     })
-    channel = collect_detail_pages(_safe_call, T_CHANNEL, {
+    channel = collect_pages_tolerant(_safe_call, T_CHANNEL, {
         "matchKeyword": enterprise, "source": selectors["channel_source"],
-        "keywordType": keyword_type, "pageSize": page_size,
-    }, get_rows=_first_list, get_total=_channel_total, is_error=_is_api_error, max_pages=max_pages)
-    if not opts.get("channel_source") and selectors["channel_source"] == "domestic_store" and not _first_list(channel):
-        global_chan = collect_detail_pages(_safe_call, T_CHANNEL, {
+        "keywordType": keyword_type, "pageSize": min(page_size, 50),
+    }, max_pages=max_pages, page_size=min(page_size, 50), allow_total_jitter=True)
+    if (
+        not opts.get("channel_source")
+        and selectors["channel_source"] == "domestic_store"
+        and channel.get("billing_status") != "unconfirmed"
+        and not _first_list(channel)
+    ):
+        global_chan = collect_pages_tolerant(_safe_call, T_CHANNEL, {
             "matchKeyword": enterprise, "source": "global_store",
-            "keywordType": keyword_type, "pageSize": page_size,
-        }, get_rows=_first_list, get_total=_channel_total, is_error=_is_api_error, max_pages=max_pages)
+            "keywordType": keyword_type, "pageSize": min(page_size, 50),
+        }, max_pages=max_pages, page_size=min(page_size, 50), allow_total_jitter=True)
         if _first_list(global_chan):
             channel = global_chan
             selectors["channel_source"] = "global_store"
-            fallback_notes.append("国内电商店铺渠道为空，已自动切换国内外网店口径（global_store）补采")
+            fallback_notes.append("国内电商店铺渠道为空，已自动切换国内外网店口径补采")
     if fallback_notes:
         selectors["fallback_notes"] = fallback_notes
 
@@ -1346,7 +1441,14 @@ def build_payload(raw: str, keyword_type: str, opts: Mapping[str, Any]) -> Dict[
     if selectors["search_source"] == "overseas" and isinstance(search, dict):
         search, s_aud = clean_goods_payload(search, dataset="海外商品检索", key_fields=("goodsName", "title", "name", "skuId"), price_fields=("price", "salePrice"))
         hygiene_audits.append(s_aud)
-    profile, p_aud = clean_goods_payload(profile, dataset="企业商品明细", key_fields=("goodsName", "productName", "title", "name"), price_fields=("price", "salePrice", "goodsPrice"))
+    profile_identity = (
+        selectors["search_source"] if selectors["profile_source"] != "overseas" else None
+    )
+    profile, p_aud = clean_goods_payload(
+        profile, dataset="企业商品明细",
+        key_fields=("commodityCode", "goodsName", "commodityName", "productName", "title", "name"),
+        price_fields=("price", "salePrice", "goodsPrice"), listing_identity=profile_identity,
+    )
     brand, b_aud = clean_goods_payload(brand, dataset="品牌明细", key_fields=("brandName", "name", "brand"))
     channel, c_aud = clean_goods_payload(channel, dataset="渠道店铺明细", key_fields=("shopName", "storeName", "platform", "url"))
     hygiene_audits.extend([p_aud, b_aud, c_aud])
@@ -1355,7 +1457,7 @@ def build_payload(raw: str, keyword_type: str, opts: Mapping[str, Any]) -> Dict[
     core = build_core_analysis(search, profile, brand, None, channel, None, selectors)
     search_total = _safe_total(search) if isinstance(search, dict) else None
     channel_total = _channel_total(channel) if isinstance(channel, dict) else None
-    metrics = build_metrics(search_total, profile if isinstance(profile, dict) else {}, channel_total)
+    metrics = build_metrics(search_total, profile if isinstance(profile, dict) else {}, channel_total, selectors)
     _derive_core_metrics(metrics, core)
     pagination_sources: Dict[str, Any] = {}
     if selectors["search_source"] == "overseas":
@@ -1364,8 +1466,13 @@ def build_payload(raw: str, keyword_type: str, opts: Mapping[str, Any]) -> Dict[
         pagination_sources["海外网店商品"] = profile
     else:
         pagination_sources["企业商品明细"] = profile
+        if ecom_probe:
+            pagination_sources["电商补充目录"] = ecom_probe
     pagination_sources["渠道明细"] = channel
     report = attach_pagination(_assemble(subject, core, metrics, dry_run=False, selectors=selectors), pagination_sources)
+    for label, pagination in report.get("data_source", {}).get("pagination", {}).items():
+        if note := goods_pagination_note(label, pagination):
+            report["caliber"]["limit"] += note
     deep_probe = bool(opts.get("deep_probe", False))
     probe_top = int(opts.get("probe_top", 10))
     model = build_goods_catalog_model(report, dry_run=False)
@@ -1421,8 +1528,10 @@ def _derive_core_metrics(metrics: List[Dict[str, Any]], core: Mapping[str, Any])
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Compose a goods big-data report via the goods MCP.")
-    parser.add_argument("--enterprise", default=None, help="企业全称或关键词（企业分析模式；提供 --keyword 时可省略）")
-    parser.add_argument("--keyword", default=None, help="市场品类/选品关键词（如 咖啡机 / 蓝牙耳机），提供后进入市场品类价格带与选品分析模式")
+    parser.add_argument("--enterprise", default=None, help="企业全称或关键词（企业分析模式；提供 --keyword / --compare 时可省略）")
+    parser.add_argument("--keyword", default=None, help="市场品类/跨境选品关键词（如 咖啡机 / power bank）")
+    parser.add_argument("--mode", default="auto", choices=["auto", "enterprise", "market_category", "overseas_market", "compare"], help="分析场景模式：auto/enterprise/market_category/overseas_market/compare")
+    parser.add_argument("--compare", default=None, help="多企业横向对标清单（英文或中文逗号分隔 2–5 家企业全称）")
     parser.add_argument("--category", default=None, help="可选品类/海外网店类目过滤（逗号分隔）")
     parser.add_argument("--sales-level", default=None, help="可选海外网店销量等级过滤")
     parser.add_argument("--keyword-type", default="name", help="主体类型：name/nameId/regNumber/socialCreditCode")
@@ -1436,22 +1545,52 @@ def main() -> None:
     parser.add_argument("--platform", default=None, help="平台过滤标识（如 天猫 / 京东 / 亚马逊）")
     parser.add_argument("--shop-id", default=None, help="店铺 id")
     parser.add_argument("--page-size", type=int, default=None, help="分页大小（最多 50）")
-    parser.add_argument("--max-pages", type=int, default=1, help="明细接口付费分页预算上限（每接口），默认 1")
+    parser.add_argument("--max-pages", type=int, help="明细每项基础页数默认最多 6；显式设置则按指定上限")
+    parser.add_argument("--compare-product-pages", action="append", default=[], metavar="企业:类别=页数",
+                        help="单独指定对标企业的 retail 或 ecommerce 页数，1 至 300，可重复指定不同范围")
+    parser.add_argument("--retail-sample-tail", action="store_true",
+                        help="按结果位置分层时将末层改取最后一个整页，沿用明细预算")
     parser.add_argument("--dry-run", action="store_true", help="不调用真实服务，使用样例数据组装报告骨架")
     parser.add_argument("--output", help="输出 JSON 路径；省略则打印到 stdout")
     parser.add_argument("--report-output", help="同时输出 HTML 报告（.html）与 Markdown 报告（.md）")
     parser.add_argument("--pdf-output", help="额外输出 PDF 报告（.pdf）；需要 Playwright + Chromium")
-    parser.add_argument("--probe-top", type=int, default=10, help="商标与专利护城河核验上限（默认 10）")
-    parser.add_argument("--no-deep-probe", action="store_true", help="关闭商标与专利护城河核验")
+    parser.add_argument("--probe-top", type=int, default=10, help="商标与专利核验上限（默认 10）")
+    parser.add_argument("--no-deep-probe", action="store_true", help="关闭商标与专利核验")
     parser.add_argument("--no-deliverables", action="store_true", help="跳过生成商品选品 Excel 台账与看板 HTML")
     args = parser.parse_args()
 
-    if args.max_pages < 1:
+    if args.max_pages is not None and args.max_pages < 1:
         raise SystemExit("--max-pages 必须为正整数")
 
-    market_mode = bool(args.keyword) and not args.enterprise
-    if not market_mode and not args.enterprise:
-        parser.error("请提供 --enterprise（企业商品分析）或 --keyword（市场品类价格带与选品分析模式）")
+    compare_peers = parse_peer_list(args.compare) if args.compare else []
+    eff_mode = args.mode
+    if eff_mode == "auto":
+        if compare_peers:
+            eff_mode = "compare"
+        elif args.keyword and args.source == "overseas" and not args.enterprise:
+            eff_mode = "overseas_market"
+        elif args.keyword and not args.enterprise:
+            eff_mode = "market_category"
+        else:
+            eff_mode = "enterprise"
+
+    if args.compare_product_pages and eff_mode != "compare":
+        parser.error("--compare-product-pages 仅用于多企业商品对标")
+    if args.retail_sample_tail and eff_mode not in ("enterprise", "compare"):
+        parser.error("--retail-sample-tail 适用于企业和对标零售商品")
+    if eff_mode == "compare":
+        if len(compare_peers) < 2 and args.enterprise:
+            compare_peers = parse_peer_list(args.enterprise)
+        if len(compare_peers) < 2:
+            parser.error("多企对标模式请通过 --compare 提供至少 2 家企业（逗号分隔）")
+        try:
+            product_page_limits(compare_peers, args.compare_product_pages)
+        except ValueError as exc:
+            parser.error(str(exc))
+    elif eff_mode in ("market_category", "overseas_market") and not args.keyword:
+        parser.error(f"模式 {eff_mode} 需要提供 --keyword")
+    elif eff_mode == "enterprise" and not args.enterprise:
+        parser.error("请提供 --enterprise（企业分析）、--keyword（市场/跨境选品）或 --compare（多企横向对标）")
 
     deep_on = not args.no_deep_probe
     opts = {
@@ -1465,12 +1604,42 @@ def main() -> None:
         "platform": args.platform,
         "shop_id": args.shop_id,
         "page_size": args.page_size,
-        "max_pages": args.max_pages,
+        "retail_tail": args.retail_sample_tail,
+        "max_pages": args.max_pages if args.max_pages is not None else 6,
         "deep_probe": deep_on,
         "probe_top": max(0, args.probe_top),
     }
 
-    if market_mode:
+    if eff_mode == "compare":
+        if args.dry_run:
+            payload = build_compare_dry_run_payload(compare_peers)
+        else:
+            payload = collect_compare_payload(
+                compare_peers,
+                keyword_type=args.keyword_type,
+                max_pages=args.max_pages if args.max_pages is not None else 6,
+                page_size=args.page_size,
+                product_pages=args.compare_product_pages,
+                retail_tail=args.retail_sample_tail,
+            )
+    elif eff_mode == "overseas_market":
+        if args.dry_run:
+            payload = build_overseas_market_dry_run_payload(
+                args.keyword,
+                platform=args.platform,
+                category=args.category,
+                sales_level=args.sales_level,
+            )
+        else:
+            payload = collect_overseas_market_payload(
+                args.keyword,
+                platform=args.platform,
+                category=args.category,
+                sales_level=args.sales_level,
+                page_size=args.page_size or 20,
+                max_pages=args.max_pages,
+            )
+    elif eff_mode == "market_category":
         if args.dry_run:
             payload = build_market_category_dry_run_payload(
                 args.keyword,
@@ -1485,7 +1654,7 @@ def main() -> None:
                 category=args.category,
                 sales_level=args.sales_level,
                 page_size=args.page_size or 50,
-                max_pages=args.max_pages,
+                max_pages=args.max_pages if args.max_pages is not None else 6,
             )
     elif args.dry_run:
         payload = build_dry_run_payload(args.enterprise, args.keyword_type, deep_probe=deep_on)

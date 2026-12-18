@@ -79,7 +79,7 @@ def analyze_goods_forensics(
                 "title": f"识别 {len(brands)} 个活跃品牌，头部 CR3 约 {cr3_share:.1f}%（Top1「{top1.get('brand')}」占 {top1_share:.1f}%）",
                 "risk_level": "中关注" if cr3_share >= 60 else "核心发现",
                 "evidence": f"前三品牌：{top3_names}，合计占零售品牌样本 {sum(int(b.get('count') or 0) for b in brands[:3])}/{tot_b} 条。",
-                "action": "高集中度赛道建议避开头部主力规格切入细分场景，分散赛道可围绕品牌心智与渠道铺货建立先发优势。",
+                "action": "按规格与销售平台核对前三品牌的商品分布，再确定样品和试销渠道。",
             })
         elif brand_status != "verified_subject_relation":
             findings.append({
@@ -114,15 +114,32 @@ def analyze_goods_forensics(
                 "action": "结合主力平台佣金、流量成本与客群特征布局多平台组合，防范单一渠道政策波动。",
             })
 
-    # 4. GPC sub-category or SKU source structure
-    if is_market and cat_dist:
+    # 4. SKU launch cadence (commodityListedDate release waves)
+    lc = model.get("launch_cadence") if isinstance(model.get("launch_cadence"), Mapping) else {}
+    if int(lc.get("dated_count") or 0) >= 3:
+        dated_n = int(lc["dated_count"])
+        tot_n = int(lc.get("total_count") or len(skus) or dated_n)
+        peak_p = str(lc.get("peak_period") or "-")
+        peak_c = int(lc.get("peak_count") or 0)
+        earliest = str(lc.get("earliest_date") or "-")
+        latest = str(lc.get("latest_date") or "-")
+        findings.append({
+            "layer": "SKU上新节奏",
+            "title": f"样本识别 {dated_n}/{tot_n} 条有效上架日期，上新峰值落在「{peak_p}」（{peak_c} 款）",
+            "risk_level": "核心发现",
+            "evidence": f"上架时间跨度 {earliest} 至 {latest}，有效日期覆盖率约 {lc.get('coverage_pct', 0)}%；波峰期「{peak_p}」集中上新 {peak_c} 款。",
+            "action": "对照各月上架数量和主要商品类别，并核实新品何时在不同平台销售。",
+        })
+
+    # 5. GPC sub-category or SKU source structure
+    if cat_dist:
         top_cat = cat_dist[0]
         findings.append({
             "layer": "细分品类结构",
             "title": f"识别 {len(cat_dist)} 个细分商品类目，主力归属「{top_cat['category']}」（{top_cat['count']} 条）",
             "risk_level": "提示参考",
             "evidence": "细分分布：" + "、".join(f"{c['category']}({c['count']}条)" for c in cat_dist[:4]),
-            "action": "按细分类目拆分选品方案，核对各细分品类的标准认证与售后退换货率。",
+            "action": "按细分类目拆分选品与竞争对标方案，核对各细分品类的标准认证与生命周期特征。",
         })
     else:
         src_counter = Counter(str(s.get("source") or "-").strip() for s in skus if str(s.get("source") or "-").strip() not in ("", "-"))
@@ -143,20 +160,20 @@ def analyze_goods_forensics(
         tm_val = int(cross_probe.get("tm_valid") or 0)
         pat_tot = int(cross_probe.get("patent_total") or 0)
         cross_rows.append({
-            "核验维度": "在售商品/品牌与商标护城河对照",
+            "核验维度": "在售商品、品牌及商标对照",
             "来源": "商标与专利专项数据",
             "核查结果": f"主体商标总量 {tm_cnt} 件（当前有效 {tm_val} 件），当前页 SKU 样本 {len(skus)} 条、品牌 {len(brands)} 个",
             "关注级别": "中关注" if (skus and tm_val == 0) else "提示参考",
         })
         cross_rows.append({
-            "核验维度": "商品技术壁垒与专利底座核验",
+            "核验维度": "商品与专利权属核查",
             "来源": "商标与专利专项数据",
-            "核查结果": f"主体公开专利统计总量 {pat_tot} 件（结合商品矩阵研判研发自产 vs 贴牌贸易属性）",
+            "核查结果": f"主体公开专利统计总量 {pat_tot} 件",
             "关注级别": "提示参考",
         })
         if skus and tm_val == 0 and pat_tot == 0:
             findings.append({
-                "layer": "知识产权护城河",
+                "layer": "知识产权情况",
                 "title": "线上在售商品未检出对应商标/专利自主底座",
                 "risk_level": "中关注",
                 "evidence": f"核查公开商标与专利记录均未检出有效自主产权（有效商标 {tm_val}、专利 {pat_tot}），当前在售样本 {len(skus)} 条。",
@@ -164,7 +181,7 @@ def analyze_goods_forensics(
             })
         elif tm_val > 0 or pat_tot > 0:
             findings.append({
-                "layer": "知识产权护城河",
+                "layer": "知识产权情况",
                 "title": f"具备自主知识产权底座支撑（有效商标 {tm_val} 件 / 专利 {pat_tot} 件）",
                 "risk_level": "提示参考",
                 "evidence": "结合公开商标与专利储备核查，确认具备自主品牌与技术保护支撑。",
@@ -190,6 +207,6 @@ def analyze_goods_forensics(
         "summary_kpis": [
             {"label": "有效标价/SKU样本", "value": f"{len(prices)}/{len(skus)} 条", "hint": "清洗后具备有效正数标价的 SKU 占比"},
             {"label": "主力价格带", "value": price_tiers[0]["tier"] if price_tiers else "-", "hint": f"占比 {price_tiers[0]['share_pct']}" if price_tiers else "无有效标价样本"},
-            {"label": "核心研判信号", "value": f"{len(findings)} 项", "hint": "覆盖价格四分位、品牌格局与渠道分布"},
+            {"label": "价格、品牌和渠道发现", "value": f"{len(findings)} 项", "hint": "覆盖价格四分位、品牌格局与渠道分布"},
         ],
     }
