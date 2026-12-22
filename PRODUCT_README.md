@@ -22,15 +22,39 @@
 
 国内品类调研可直接输入中文品类词，跨境选品建议使用英文热搜品类词；做企业商品对标时，建议提供工商全称以锁定主体资产。
 
-## 🧭 五个方向，按业务问题选用
+## 🧭 使用场景：怎么提问，能得到什么
 
-| 您想知道 | 可以查看 | 适合用在 |
-| --- | --- | --- |
-| 💰 这个品类主流卖多少钱？ | 有效标价四分位（P25/中位价/P75）、均价与价格档位占比 | 新品定价与成本毛利测算 |
-| 📈 竞品最近上新快不快？ | 商品上架日期跨度、年度与月度上新波峰及细分品类分布 | 预判竞品迭代节奏与推新窗口 |
-| 🌍 跨境赛道卷不卷、去哪站卖？ | 海外网店池规模、销量梯队、平台集中度、国家站点与中国卖家占比 | 跨境选品立项与目标站点选择 |
-| 🏆 头部品牌占了多少份额？ | 活跃品牌数量、前三品牌集中度与头部标杆品牌商品结构 | 评估赛道拥挤度与差异化切入点 |
-| 🛡️ 对手靠研发还是靠贴牌走量？ | 专利四类结构（含发明占比）、有效商标量与渠道开店资历 | 区分自研壁垒品牌与贸易铺货玩家 |
+研究品类，写商品名，跨境选品宜用英文搜索词。研究品牌，写经营企业全称；比较多家时，可指定最关心的品类或渠道。
+
+复制最接近的问法，换成您的信息即可。点击文件名查看成品，或浏览[全部示例](examples/README.md)。
+
+### 准备上新品，对手通常在什么时候集中上架？
+
+> 请整理华为技术有限公司的零售和电商商品，按品类和上架月份看新品节奏，把有明确上架日期的商品单独统计。
+
+**您会得到**：产品类别、销售渠道和集中上架时段，以及可核实的品牌和知识产权信息，可据此选出下一步要跟踪的产品线。  
+**交付文件**：[Word 专报](examples/goods_huawei/企业商品矩阵分析专报_华为技术有限公司.docx) · [JSON 数据](examples/goods_huawei/data.json) ｜ [单企业商品矩阵与上新节奏 · 示例说明](examples/goods_huawei/README.md)
+
+### 给新品定价，同类商品大多标多少钱？
+
+> 我们准备推出一款家用咖啡机。请用国内咖啡机的公开标价，列出中位价和中间一半商品的价格区间，看看主要品牌集中在哪些平台。
+
+**您会得到**：有效标价样本数、主流价格区间、品牌和渠道分布。可用同规格商品校准报价，避免把标价当作成交价。  
+**交付文件**：[Word 专报](examples/goods_market_coffee/品类价格带与选品专报_咖啡机.docx) · [JSON 数据](examples/goods_market_coffee/data.json) ｜ [国内品类市场价格带与选品 · 示例说明](examples/goods_market_coffee/README.md)
+
+### 跨境选品，先看哪个站点、参考哪类店铺？
+
+> 我想做充电宝出口，请用 power bank 查海外平台和国家站点。找出销量与评价都靠前的样本，并单列出口厂商的参考报价。
+
+**您会得到**：按平台和站点整理的销量、口碑分组及代表店铺，可将零售表现与出口参考价分开看，再核算渠道成本。  
+**交付文件**：[Word 专报](examples/goods_overseas_powerbank/跨境海外选品与渠道格局专报_power_bank.docx) · [JSON 数据](examples/goods_overseas_powerbank/data.json) ｜ [跨境海外选品与口碑分层 · 示例说明](examples/goods_overseas_powerbank/README.md)
+
+### 比较对手，商品多和销售渠道多是一回事吗？
+
+> 对比安克创新和小米科技的商品目录、上新频率和开店时间。再列出发明专利和商标情况，看看哪些差异来自产品，哪些来自渠道。
+
+**您会得到**：商品数量、上架节奏、渠道资历和知识产权的分项对照，便于区分铺货规模与研发积累。  
+**交付文件**：[Word 专报](examples/goods_compare_anker_xiaomi/竞争企业商品与知识产权比较报告_安克_vs_小米.docx) · [JSON 数据](examples/goods_compare_anker_xiaomi/data.json) ｜ [多企业商品与知识产权对标 · 示例说明](examples/goods_compare_anker_xiaomi/README.md)
 
 ## 🔬 示例解读｜看咖啡机定价，均价和中位价差多少？
 
@@ -75,24 +99,6 @@
 | 📄 Word 专报 | 🧱 JSON 数据 |
 | --- | --- |
 | 含高清价格带与渠道图表，适合选品评审 | 完整清洗后的商品、价格与知产结构化数据 |
-
-### 📂 适用场景与交付组合
-
-| 适用场景 | 交付组合 | 推荐关注 |
-| --- | --- | --- |
-| 单企业商品矩阵与上新节奏 | Word 专报 + JSON 数据 | 零售与电商目录规模、上架波次、细分品类及商标专利权属 |
-| 国内品类市场价格带与选品 | Word 专报 + JSON 数据 | P25/中位价/P75 价格锚点、头部品牌集中度与平台分布 |
-| 跨境海外选品与口碑分层 | Word 专报 + JSON 数据 | 销量梯队、跨境平台与国家站点、高好评标杆池及出口参考价 |
-| 多企业商品与知识产权对标 | Word 专报 + JSON 数据 | 商品体量、上新节奏、渠道开店资历与发明专利/商标防线 |
-
-**快速查看示例交付物**（更多说明见 [示例总览](examples/README.md)）：
-
-| 示例场景 | 快速查看 |
-| --- | --- |
-| 安克 vs 小米 · 多企商品矩阵与护城河横向对标报告 | [Word](examples/goods_compare_anker_xiaomi/竞争企业商品与知识产权比较报告_安克_vs_小米.docx) · [JSON](examples/goods_compare_anker_xiaomi/data.json) · [说明](examples/goods_compare_anker_xiaomi/README.md) |
-| 华为技术有限公司 商品大数据报告 | [Word](examples/goods_huawei/企业商品矩阵分析专报_华为技术有限公司.docx) · [JSON](examples/goods_huawei/data.json) · [说明](examples/goods_huawei/README.md) |
-| 咖啡机 · 市场品类价格带与选品分析报告 | [Word](examples/goods_market_coffee/品类价格带与选品专报_咖啡机.docx) · [JSON](examples/goods_market_coffee/data.json) · [说明](examples/goods_market_coffee/README.md) |
-| power bank · 跨境海外选品与渠道格局分析报告 | [Word](examples/goods_overseas_powerbank/跨境海外选品与渠道格局专报_power_bank.docx) · [JSON](examples/goods_overseas_powerbank/data.json) · [说明](examples/goods_overseas_powerbank/README.md) |
 
 ## 💡 使用数据时，请留意
 
