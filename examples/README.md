@@ -1,16 +1,17 @@
-# goods-skill：已验收示例
+# goods-skill：业务场景示例交付物
 
-本目录只展示 **4 个完全通过的真实正向场景**（最低要求4例）。
+本目录与 [README.md](../README.md)、[PRODUCT_README.md](../PRODUCT_README.md) 中的业务场景一一对应，提供可直接打开查阅的最新完整交付物组合。
 
-每例均为真实、非空、非缓存调用；技术检查、独立业务检查和离线浏览器检查全部通过。不把空数据、报错处理或仅生成页面计作通过。历史验收记录保留在本地 test-records/；本目录的 HTML/Markdown 由原 JSON 重渲染，不代表重新查询或重新验收。
+| 场景标题 | 模式 | 示例对象 | 快速查看交付物 |
+| --- | --- | --- | --- |
+| [安克 vs 小米 · 多企商品矩阵与护城河横向对标报告](goods_compare_anker_xiaomi/README.md) | `compare` | 安克 vs 小米 | [Word](goods_compare_anker_xiaomi/竞争企业商品与知识产权比较报告_安克_vs_小米.docx) · [JSON](goods_compare_anker_xiaomi/data.json) |
+| [华为技术有限公司 商品大数据报告](goods_huawei/README.md) | `enterprise` | 华为技术有限公司 | [Word](goods_huawei/企业商品矩阵分析专报_华为技术有限公司.docx) · [JSON](goods_huawei/data.json) |
+| [咖啡机 · 市场品类价格带与选品分析报告](goods_market_coffee/README.md) | `market_category` | 咖啡机 | [Word](goods_market_coffee/品类价格带与选品专报_咖啡机.docx) · [JSON](goods_market_coffee/data.json) |
+| [power bank · 跨境海外选品与渠道格局分析报告](goods_overseas_powerbank/README.md) | `overseas_market` | power bank | [Word](goods_overseas_powerbank/跨境海外选品与渠道格局专报_power_bank.docx) · [JSON](goods_overseas_powerbank/data.json) |
 
-| 场景 | 真实使用需求 | 报告 |
-|---|---|---|
-| [国内电商渠道结构分析](07-domestic-channel-compare/README.md) | 分析小米科技有限责任公司的国内电商店铺渠道结构，供渠道团队检查平台集中度。 | [HTML](07-domestic-channel-compare/report.html) / [MD](07-domestic-channel-compare/report.md) / [JSON](07-domestic-channel-compare/report.json) |
-| [三只松鼠国内店铺样本追溯](09-domestic-store-trace/README.md) | 请列出三只松鼠股份有限公司当前可查的国内电商店铺样本、平台和原始链接，供渠道人员逐条复核；不要判断品牌归属。 | [HTML](09-domestic-store-trace/report.html) / [MD](09-domestic-store-trace/report.md) / [JSON](09-domestic-store-trace/report.json) |
-| [华为全球平台记录核查](10-global-marketplace-trace/README.md) | 请核查华为技术有限公司当前返回的全球网店记录，逐条列出原始店铺名称、平台和链接；不要推断国家覆盖或官方授权。 | [HTML](10-global-marketplace-trace/report.html) / [MD](10-global-marketplace-trace/report.md) / [JSON](10-global-marketplace-trace/report.json) |
-| [华为网络设备商品命名样本](11-network-product-sample/README.md) | 请抽取华为技术有限公司海外商品检索当前页的具体商品名称，用于建立网络设备命名词表；不分析价格、销量、趋势或渠道覆盖。 | [HTML](11-network-product-sample/report.html) / [MD](11-network-product-sample/report.md) / [JSON](11-network-product-sample/report.json) |
+## 说明与归档
 
-- [逐例验收结果](results.json) · [业务复核](review.json) · [证据摘要](evidence-index.json)
-- 完整测试记录仅存于本地 test-records/live-replaced-20261027/（仅本地审计用，不随本目录发布），不属于可展示示例。
-- 当前数据与结论限于原查询时点及公开样本；覆盖率不代表准确率或低风险。
+- 场景元数据清单：[scenarios.json](scenarios.json)
+- 以上示例均由实测数据按当前规范离线复编而成；各项指标口径、样本边界及局限详见各场景子目录 `README.md` 与报告文末「口径与边界」。
+- 早期历史验收批次（2026-10-27）原始记录保留在本地 `test-records/live-replaced-20261027/`（仅本地审计留档，不随远端仓库发布）。
+- 若场景包含 HTML 交互看板/报告，支持在浏览器中直接打开、离线交互筛选以及通过打印功能导出 PDF。

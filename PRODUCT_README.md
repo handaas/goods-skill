@@ -85,6 +85,15 @@
 | 跨境海外选品与口碑分层 | Word 专报 + JSON 数据 | 销量梯队、跨境平台与国家站点、高好评标杆池及出口参考价 |
 | 多企业商品与知识产权对标 | Word 专报 + JSON 数据 | 商品体量、上新节奏、渠道开店资历与发明专利/商标防线 |
 
+**快速查看示例交付物**（更多说明见 [示例总览](examples/README.md)）：
+
+| 示例场景 | 快速查看 |
+| --- | --- |
+| 安克 vs 小米 · 多企商品矩阵与护城河横向对标报告 | [Word](examples/goods_compare_anker_xiaomi/竞争企业商品与知识产权比较报告_安克_vs_小米.docx) · [JSON](examples/goods_compare_anker_xiaomi/data.json) · [说明](examples/goods_compare_anker_xiaomi/README.md) |
+| 华为技术有限公司 商品大数据报告 | [Word](examples/goods_huawei/企业商品矩阵分析专报_华为技术有限公司.docx) · [JSON](examples/goods_huawei/data.json) · [说明](examples/goods_huawei/README.md) |
+| 咖啡机 · 市场品类价格带与选品分析报告 | [Word](examples/goods_market_coffee/品类价格带与选品专报_咖啡机.docx) · [JSON](examples/goods_market_coffee/data.json) · [说明](examples/goods_market_coffee/README.md) |
+| power bank · 跨境海外选品与渠道格局分析报告 | [Word](examples/goods_overseas_powerbank/跨境海外选品与渠道格局专报_power_bank.docx) · [JSON](examples/goods_overseas_powerbank/data.json) · [说明](examples/goods_overseas_powerbank/README.md) |
+
 ## 💡 使用数据时，请留意
 
 - **标价、成交价与销量分开理解。** 公开目录反映的是挂牌标价与样本结构，不等于叠加满减、直播补贴后的真实成交价，也不直接等同于单品销量排行。

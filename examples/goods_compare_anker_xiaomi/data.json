@@ -1,0 +1,2153 @@
+{
+  "schema_version": "v2",
+  "report_type": "goods_analysis",
+  "title": "安克 vs 小米 · 多企业商品与知识产权对比报告",
+  "banner": "商品大数据报告",
+  "subject": {
+    "mode": "compare",
+    "enterprise": "安克 vs 小米",
+    "peers": [
+      "安克创新科技股份有限公司",
+      "小米科技有限责任公司"
+    ],
+    "matchKeyword": "安克 vs 小米",
+    "keywordType": "compare",
+    "match_raw": "安克创新科技股份有限公司,小米科技有限责任公司",
+    "resolved": true,
+    "resolve_reason": "多企业商品矩阵与品牌知产护城河横向对标"
+  },
+  "abstract": "本报告对「安克 vs 小米」（共 2 家企业）开展商品 SKU 矩阵、上架发布波次、国内外渠道开店资历、品牌组合及专利与商标对比。安克 零售 742/电商 1,929 款、渠道 11 店、专利 3,509 件、有效商标 641 件；小米 零售 1,838/电商 1,170 款、渠道 1 店、专利 9,436 件、有效商标 16,333 件。",
+  "summary": "本报告对「安克 vs 小米」（共 2 家企业）开展商品 SKU 矩阵、上架发布波次、国内外渠道开店资历、品牌组合及专利与商标对比。安克 零售 742/电商 1,929 款、渠道 11 店、专利 3,509 件、有效商标 641 件；小米 零售 1,838/电商 1,170 款、渠道 1 店、专利 9,436 件、有效商标 16,333 件。",
+  "executive_highlights": [
+    {
+      "tone": "navy",
+      "tag": "SKU 矩阵与标价格局",
+      "title": "商品规模与品类定位分化显著（小米 体量居首）",
+      "body": "「安克」零售 742 款 / 电商 1,929 款（电商中位价 ¥176.5，覆盖 40 条标价）；「小米」零售 1,838 款 / 电商 1,170 款（电商公开目录暂未标价）。建议结合各自核心 GPC 类目与公开标价区间，区分垂直单品深耕与全生态多品类扩张路径。"
+    },
+    {
+      "tone": "ok",
+      "tag": "SKU 上架时间对标",
+      "title": "基于上架日期追踪新品发布波次，「安克」近两年上新占比更高",
+      "body": "「安克」有效上架日期 19/60 款（跨度 2024-06-17~2025-04-11，峰值 2025-03 上新 7 款）；「小米」有效上架日期 60/60 款（跨度 2015-10-31~2019-12-01，峰值 2018 上新 19 款）。上架时间分布差异既反映产品迭代周期，也提示条码备案主体归属差异（大型生态企业新品常由关联生态链/子公司备案），应核对条码备案企业与集团的关系。"
+    },
+    {
+      "tone": "accent",
+      "tag": "渠道广度与开店资历",
+      "title": "「安克」直营与出海多平台渠道沉淀更深",
+      "body": "「安克」识别店铺 11 家（国内 7 / 海外 4，覆盖 1688、京东、天猫、直播店、速卖通，最早开店 2015-02-15）；「小米」识别店铺 1 家（国内 1 / 海外 0，覆盖 天猫，最早开店 -）。多平台直营矩阵与长达数年的老店资历可显著降低单渠道获客波动，是品牌抗周期复购的重要底座。"
+    },
+    {
+      "tone": "warn",
+      "tag": "专利与品牌商标",
+      "title": "知产底座高度分化：发明技术壁垒 vs 外观与品类防御并重",
+      "body": "「安克」专利 3,509 件（发明占 37.0%、外观 754 件）、有效商标 641 件（近一年申请 97 件）；「小米」专利 9,436 件（发明占 93.8%、外观 219 件）、有效商标 16,333 件（近一年申请 383 件）。建议围绕高专利密度品类评估技术溢价与专利 FTO 边界，同时核对多品牌商标尼斯分类全覆盖防线。"
+    }
+  ],
+  "executive_summary": [
+    "【SKU 矩阵与标价格局】商品规模与品类定位分化显著（小米 体量居首）；「安克」零售 742 款 / 电商 1,929 款（电商中位价 ¥176.5，覆盖 40 条标价）；「小米」零售 1,838 款 / 电商 1,170 款（电商公开目录暂未标价）。建议结合各自核心 GPC 类目与公开标价区间，区分垂直单品深耕与全生态多品类扩张路径。",
+    "【SKU 上架时间对标】基于上架日期追踪新品发布波次，「安克」近两年上新占比更高；「安克」有效上架日期 19/60 款（跨度 2024-06-17~2025-04-11，峰值 2025-03 上新 7 款）；「小米」有效上架日期 60/60 款（跨度 2015-10-31~2019-12-01，峰值 2018 上新 19 款）。上架时间分布差异既反映产品迭代周期，也提示条码备案主体归属差异（大型生态企业新品常由关联生态链/子公司备案），应核对条码备案企业与集团的关系。",
+    "【渠道广度与开店资历】「安克」直营与出海多平台渠道沉淀更深；「安克」识别店铺 11 家（国内 7 / 海外 4，覆盖 1688、京东、天猫、直播店、速卖通，最早开店 2015-02-15）；「小米」识别店铺 1 家（国内 1 / 海外 0，覆盖 天猫，最早开店 -）。多平台直营矩阵与长达数年的老店资历可显著降低单渠道获客波动，是品牌抗周期复购的重要底座。",
+    "【专利与品牌商标】知产底座高度分化：发明技术壁垒 vs 外观与品类防御并重；「安克」专利 3,509 件（发明占 37.0%、外观 754 件）、有效商标 641 件（近一年申请 97 件）；「小米」专利 9,436 件（发明占 93.8%、外观 219 件）、有效商标 16,333 件（近一年申请 383 件）。建议围绕高专利密度品类评估技术溢价与专利 FTO 边界，同时核对多品牌商标尼斯分类全覆盖防线。"
+  ],
+  "metrics": [
+    {
+      "label": "对标企业数量",
+      "value": "2 家",
+      "hint": "安克 vs 小米"
+    },
+    {
+      "label": "商品体量领先",
+      "value": "小米 (3,008)",
+      "hint": "安克 零售742+电商1,929 / 小米 零售1,838+电商1,170"
+    },
+    {
+      "label": "渠道布局领先",
+      "value": "安克 (11店)",
+      "hint": "安克 国内7·海外4(11.8 年) / 小米 国内1·海外0(3.0 年)"
+    },
+    {
+      "label": "近期上新活跃",
+      "value": "安克 (100%)",
+      "hint": "安克 峰值2025-03(7款) / 小米 峰值2018(19款)"
+    },
+    {
+      "label": "专利研发壁垒",
+      "value": "小米 (9,436件)",
+      "hint": "安克 3,509件(发明37%) / 小米 9,436件(发明94%)"
+    },
+    {
+      "label": "有效商标",
+      "value": "小米 (16,333件)",
+      "hint": "安克 有效641/991件 / 小米 有效16,333/19,635件"
+    }
+  ],
+  "caliber": {
+    "match_target": "安克 vs 小米",
+    "match_type": "多企业精准名称直查与商品/渠道/品牌/知产六维横向对标",
+    "data_scope": "分析对象为 2 家对标企业（安克创新科技股份有限公司、小米科技有限责任公司）；统一采集各主体多页零售条码商品（单页严格≤10条，含上架日期与 GPC 分类）、电商商品标价快照、国内外电商渠道店铺与开店时间、品牌矩阵及全量公开专利与商标概况。",
+    "reference_basis": "公开商品条码零售目录（含上架日期与 GPC 国际商品分类）、电商平台商品明细与标价快照、国内外电商店铺渠道及开店资历记录，以及国家知识产权局公开专利结构与商标注册状态统计数据。",
+    "products": [
+      "企业零售与电商商品明细",
+      "国内外电商店铺渠道分析",
+      "商品品牌明细分析",
+      "企业专利结构与年度趋势",
+      "企业商标注册概况"
+    ],
+    "limit": "1. 单主体工商口径边界：本对比严格按输入的单个法定企业名称匹配数据；大型科技集团往往通过多家全资子公司或生态链企业分别备案商品条码、运营天猫/京东旗舰店及持有商标专利，对比结果仅代表所选单体法人资产。 2. 分页采样与上新日期边界：企业零售商品明细接口单页上限为 10 条，多页采样（如 6 页共 60 条）展示按默认排序靠前的核心商品波次，用于洞察上新节奏与主力类目特征，不代表历史全量上新分布。 3. 价格与品牌口径透明：电商标价仅基于已公开正数标价样本统计，未披露标价主体不以零值替代；品牌汇总同时标注专项品牌库与条码/店铺实采来源。 4. 雷达图相对归一化说明：五维综合对比雷达图按参与对标企业间的相对最大值映射至 100 分，仅反映组内相对强弱，不等同行业绝对评级。"
+  },
+  "core_analysis": {
+    "scenario_mode": "compare",
+    "peer_compare": {
+      "subject_name": "安克 vs 小米",
+      "peer_names": [
+        "安克创新科技股份有限公司",
+        "小米科技有限责任公司"
+      ],
+      "peers": [
+        {
+          "name": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "retail_total": 742,
+          "ecom_total": 1929,
+          "combined_sku_total": 2671,
+          "retail_sample_n": 60,
+          "ecom_sample_n": 40,
+          "priced_sample_n": 40,
+          "price_quartiles": {
+            "n": 40,
+            "min": 39.9,
+            "p25": 109.0,
+            "median": 176.5,
+            "p75": 212.25,
+            "mean": 232.27,
+            "max": 2599.0,
+            "iqr": 103.25,
+            "mean_median_ratio": 1.32
+          },
+          "price_median_display": "¥176.5",
+          "price_range_display": "¥40~¥2,599",
+          "launch_cadence": {
+            "dated_count": 19,
+            "total_count": 60,
+            "coverage_pct": 31.7,
+            "earliest_date": "2024-06-17",
+            "latest_date": "2025-04-11",
+            "peak_period": "2025-03",
+            "peak_count": 7,
+            "granularity": "month",
+            "series": [
+              {
+                "period": "2024-06",
+                "count": 1
+              },
+              {
+                "period": "2025-02",
+                "count": 7
+              },
+              {
+                "period": "2025-03",
+                "count": 7
+              },
+              {
+                "period": "2025-04",
+                "count": 4
+              }
+            ],
+            "monthly_series": [
+              {
+                "period": "2024-06",
+                "count": 1
+              },
+              {
+                "period": "2025-02",
+                "count": 7
+              },
+              {
+                "period": "2025-03",
+                "count": 7
+              },
+              {
+                "period": "2025-04",
+                "count": 4
+              }
+            ],
+            "yearly_series": [
+              {
+                "period": "2024",
+                "count": 1
+              },
+              {
+                "period": "2025",
+                "count": 18
+              }
+            ]
+          },
+          "launch_year_map": {
+            "2024": 1,
+            "2025": 18
+          },
+          "recent_2y_launches": 19,
+          "recent_2y_pct": 100.0,
+          "domestic_store_count": 7,
+          "foreign_store_count": 4,
+          "total_store_count": 11,
+          "platform_count": 5,
+          "platforms_display": "1688、京东、天猫、直播店、速卖通",
+          "earliest_store_date": "2015-02-15",
+          "longest_tenure_years": 11.8,
+          "longest_tenure_display": "11.8 年",
+          "brand_registry_count": 0,
+          "verified_brands": [
+            "Anker",
+            "Anker安克",
+            "Ankereufy",
+            "soundcore",
+            "Anker eufy",
+            "安克"
+          ],
+          "brands_display": "Anker、Anker安克、Ankereufy、soundcore、Anker eufy",
+          "brand_source_note": "零售条码/店铺实采 6 个（品牌专项库未收录）",
+          "top_gpc_display": "电池和充电器 / 电池、充电器组合装(16)、电池和充电器 / 充电器(8)、婴儿治疗及辅助品 / 吸奶器(6)",
+          "gpc_dist": [
+            {
+              "category": "电池和充电器 / 电池、充电器组合装",
+              "count": 16
+            },
+            {
+              "category": "电池和充电器 / 充电器",
+              "count": 8
+            },
+            {
+              "category": "婴儿治疗及辅助品 / 吸奶器",
+              "count": 6
+            },
+            {
+              "category": "视听设备备附件 / MP3扩展坞",
+              "count": 6
+            },
+            {
+              "category": "智能家居或家庭自动化设备 / 智能音箱/音响",
+              "count": 3
+            },
+            {
+              "category": "电池和充电器 / 电池",
+              "count": 2
+            }
+          ],
+          "patent": {
+            "total": 3509,
+            "invention_app": 1026,
+            "invention_lic": 274,
+            "utility_model": 1455,
+            "appearance_design": 754,
+            "authorized": 2258,
+            "invention_pct": 37.0,
+            "yearly_app": {
+              "2017": 140,
+              "2018": 205,
+              "2019": 221,
+              "2020": 197,
+              "2021": 365,
+              "2022": 730,
+              "2023": 436,
+              "2024": 580,
+              "2025": 419,
+              "2026": 64
+            }
+          },
+          "trademark": {
+            "total": 991,
+            "valid": 641,
+            "invalid": 350,
+            "this_year": 97,
+            "valid_pct": 64.7,
+            "nice_classes": 45
+          },
+          "radar_scores": [
+            99,
+            100,
+            78,
+            73,
+            100
+          ]
+        },
+        {
+          "name": "小米科技有限责任公司",
+          "short_name": "小米",
+          "retail_total": 1838,
+          "ecom_total": 1170,
+          "combined_sku_total": 3008,
+          "retail_sample_n": 60,
+          "ecom_sample_n": 40,
+          "priced_sample_n": 0,
+          "price_quartiles": {},
+          "price_median_display": "未公开标价",
+          "price_range_display": "-",
+          "launch_cadence": {
+            "dated_count": 60,
+            "total_count": 60,
+            "coverage_pct": 100.0,
+            "earliest_date": "2015-10-31",
+            "latest_date": "2019-12-01",
+            "peak_period": "2018",
+            "peak_count": 19,
+            "granularity": "year",
+            "series": [
+              {
+                "period": "2015",
+                "count": 10
+              },
+              {
+                "period": "2016",
+                "count": 10
+              },
+              {
+                "period": "2017",
+                "count": 6
+              },
+              {
+                "period": "2018",
+                "count": 19
+              },
+              {
+                "period": "2019",
+                "count": 15
+              }
+            ],
+            "monthly_series": [
+              {
+                "period": "2017-02",
+                "count": 1
+              },
+              {
+                "period": "2017-03",
+                "count": 1
+              },
+              {
+                "period": "2017-07",
+                "count": 1
+              },
+              {
+                "period": "2017-10",
+                "count": 2
+              },
+              {
+                "period": "2018-03",
+                "count": 5
+              },
+              {
+                "period": "2018-04",
+                "count": 1
+              },
+              {
+                "period": "2018-07",
+                "count": 4
+              },
+              {
+                "period": "2018-08",
+                "count": 1
+              },
+              {
+                "period": "2018-09",
+                "count": 1
+              },
+              {
+                "period": "2018-10",
+                "count": 2
+              },
+              {
+                "period": "2018-11",
+                "count": 1
+              },
+              {
+                "period": "2018-12",
+                "count": 4
+              },
+              {
+                "period": "2019-01",
+                "count": 2
+              },
+              {
+                "period": "2019-03",
+                "count": 6
+              },
+              {
+                "period": "2019-04",
+                "count": 1
+              },
+              {
+                "period": "2019-07",
+                "count": 3
+              },
+              {
+                "period": "2019-11",
+                "count": 2
+              },
+              {
+                "period": "2019-12",
+                "count": 1
+              }
+            ],
+            "yearly_series": [
+              {
+                "period": "2015",
+                "count": 10
+              },
+              {
+                "period": "2016",
+                "count": 10
+              },
+              {
+                "period": "2017",
+                "count": 6
+              },
+              {
+                "period": "2018",
+                "count": 19
+              },
+              {
+                "period": "2019",
+                "count": 15
+              }
+            ]
+          },
+          "launch_year_map": {
+            "2015": 10,
+            "2016": 10,
+            "2017": 6,
+            "2018": 19,
+            "2019": 15
+          },
+          "recent_2y_launches": 0,
+          "recent_2y_pct": 0.0,
+          "domestic_store_count": 1,
+          "foreign_store_count": 0,
+          "total_store_count": 1,
+          "platform_count": 1,
+          "platforms_display": "天猫",
+          "earliest_store_date": "-",
+          "longest_tenure_years": 3.0,
+          "longest_tenure_display": "3.0 年",
+          "brand_registry_count": 5,
+          "verified_brands": [
+            "小米",
+            "MI",
+            "米家",
+            "米福星",
+            "日常元素",
+            "红米"
+          ],
+          "brands_display": "小米、MI、米家、米福星、日常元素",
+          "brand_source_note": "品牌库 5 个 + 零售条码实采 3 个",
+          "top_gpc_display": "电视机 / 电视机(15)、家用音响设备 / 家用音响扬声器-单个(9)、计算机网络设备 / 网络路由器(8)",
+          "gpc_dist": [
+            {
+              "category": "电视机 / 电视机",
+              "count": 15
+            },
+            {
+              "category": "家用音响设备 / 家用音响扬声器-单个",
+              "count": 9
+            },
+            {
+              "category": "计算机网络设备 / 网络路由器",
+              "count": 8
+            },
+            {
+              "category": "便携式空气调节器具 / 便携式空气净化器",
+              "count": 4
+            },
+            {
+              "category": "视频接收和安装设备 / 机顶盒",
+              "count": 3
+            },
+            {
+              "category": "书写或设计用具和辅助用具 / 桌垫",
+              "count": 3
+            }
+          ],
+          "patent": {
+            "total": 9436,
+            "invention_app": 5616,
+            "invention_lic": 3236,
+            "utility_model": 365,
+            "appearance_design": 219,
+            "authorized": 5345,
+            "invention_pct": 93.8,
+            "yearly_app": {
+              "2017": 4,
+              "2019": 2,
+              "2021": 2,
+              "2025": 2
+            }
+          },
+          "trademark": {
+            "total": 19635,
+            "valid": 16333,
+            "invalid": 3301,
+            "this_year": 383,
+            "valid_pct": 83.2,
+            "nice_classes": 45
+          },
+          "radar_scores": [
+            100,
+            16,
+            100,
+            100,
+            39
+          ]
+        }
+      ],
+      "kpis": [
+        {
+          "label": "对标企业数量",
+          "value": "2 家",
+          "hint": "安克 vs 小米"
+        },
+        {
+          "label": "商品体量领先",
+          "value": "小米 (3,008)",
+          "hint": "安克 零售742+电商1,929 / 小米 零售1,838+电商1,170"
+        },
+        {
+          "label": "渠道布局领先",
+          "value": "安克 (11店)",
+          "hint": "安克 国内7·海外4(11.8 年) / 小米 国内1·海外0(3.0 年)"
+        },
+        {
+          "label": "近期上新活跃",
+          "value": "安克 (100%)",
+          "hint": "安克 峰值2025-03(7款) / 小米 峰值2018(19款)"
+        },
+        {
+          "label": "专利研发壁垒",
+          "value": "小米 (9,436件)",
+          "hint": "安克 3,509件(发明37%) / 小米 9,436件(发明94%)"
+        },
+        {
+          "label": "有效商标",
+          "value": "小米 (16,333件)",
+          "hint": "安克 有效641/991件 / 小米 有效16,333/19,635件"
+        }
+      ],
+      "executive_highlights": [
+        {
+          "tone": "navy",
+          "tag": "SKU 矩阵与标价格局",
+          "title": "商品规模与品类定位分化显著（小米 体量居首）",
+          "body": "「安克」零售 742 款 / 电商 1,929 款（电商中位价 ¥176.5，覆盖 40 条标价）；「小米」零售 1,838 款 / 电商 1,170 款（电商公开目录暂未标价）。建议结合各自核心 GPC 类目与公开标价区间，区分垂直单品深耕与全生态多品类扩张路径。"
+        },
+        {
+          "tone": "ok",
+          "tag": "SKU 上架时间对标",
+          "title": "基于上架日期追踪新品发布波次，「安克」近两年上新占比更高",
+          "body": "「安克」有效上架日期 19/60 款（跨度 2024-06-17~2025-04-11，峰值 2025-03 上新 7 款）；「小米」有效上架日期 60/60 款（跨度 2015-10-31~2019-12-01，峰值 2018 上新 19 款）。上架时间分布差异既反映产品迭代周期，也提示条码备案主体归属差异（大型生态企业新品常由关联生态链/子公司备案），应核对条码备案企业与集团的关系。"
+        },
+        {
+          "tone": "accent",
+          "tag": "渠道广度与开店资历",
+          "title": "「安克」直营与出海多平台渠道沉淀更深",
+          "body": "「安克」识别店铺 11 家（国内 7 / 海外 4，覆盖 1688、京东、天猫、直播店、速卖通，最早开店 2015-02-15）；「小米」识别店铺 1 家（国内 1 / 海外 0，覆盖 天猫，最早开店 -）。多平台直营矩阵与长达数年的老店资历可显著降低单渠道获客波动，是品牌抗周期复购的重要底座。"
+        },
+        {
+          "tone": "warn",
+          "tag": "专利与品牌商标",
+          "title": "知产底座高度分化：发明技术壁垒 vs 外观与品类防御并重",
+          "body": "「安克」专利 3,509 件（发明占 37.0%、外观 754 件）、有效商标 641 件（近一年申请 97 件）；「小米」专利 9,436 件（发明占 93.8%、外观 219 件）、有效商标 16,333 件（近一年申请 383 件）。建议围绕高专利密度品类评估技术溢价与专利 FTO 边界，同时核对多品牌商标尼斯分类全覆盖防线。"
+        }
+      ],
+      "shared_launch_years": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2024",
+        "2025"
+      ],
+      "shared_patent_years": [
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026"
+      ],
+      "channel_ledger": [
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "shop_name": "ANKER安克官方旗舰店",
+          "platform": "天猫",
+          "region_type": "国内店铺",
+          "found_time": "2015-08-04",
+          "tenure_years": 11.3,
+          "tenure_display": "11.3年",
+          "product_or_kw_count": "5",
+          "hot_products": "蓝牙音箱、车载充电器、多口充电器、移动电源、数据线",
+          "url": "https://shop128161005.taobao.com"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "shop_name": "Anker官方旗舰店",
+          "platform": "京东",
+          "region_type": "国内店铺",
+          "found_time": "2020-04-01",
+          "tenure_years": 6.7,
+          "tenure_display": "6.7年",
+          "product_or_kw_count": "14",
+          "hot_products": "iPhone18系列、充电器、移动电源、数据线、无线充电器",
+          "url": "https://mall.jd.com/index-10202676.html"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "shop_name": "Anker京东自营旗舰店",
+          "platform": "京东",
+          "region_type": "国内店铺",
+          "found_time": "2015-04-09",
+          "tenure_years": 11.7,
+          "tenure_display": "11.7年",
+          "product_or_kw_count": "340",
+          "hot_products": "直插充电器、扩展坞、移动电源、数据线",
+          "url": "https://mall.jd.com/index-1000003267.html"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "shop_name": "Anker中国",
+          "platform": "京东",
+          "region_type": "国内店铺",
+          "found_time": "2021-04-12",
+          "tenure_years": 5.7,
+          "tenure_display": "5.7年",
+          "product_or_kw_count": "-",
+          "hot_products": "-",
+          "url": "https://mall.jd.com/index-10722907.html"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "shop_name": "soundcore声阔官方旗舰店",
+          "platform": "京东",
+          "region_type": "国内店铺",
+          "found_time": "2021-08-26",
+          "tenure_years": 5.3,
+          "tenure_display": "5.3年",
+          "product_or_kw_count": "1",
+          "hot_products": "-",
+          "url": "https://mall.jd.com/index-11523415.html"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "shop_name": "安克创新科技股份有限公司",
+          "platform": "1688",
+          "region_type": "国内店铺",
+          "found_time": "-",
+          "tenure_years": null,
+          "tenure_display": "-",
+          "product_or_kw_count": "1",
+          "hot_products": "塑料板",
+          "url": "https://ankercn.1688.com"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "shop_name": "ANKER Official Store",
+          "platform": "速卖通",
+          "region_type": "海外跨境店",
+          "found_time": "2015-02-15",
+          "tenure_years": 11.8,
+          "tenure_display": "11.8年",
+          "product_or_kw_count": "72",
+          "hot_products": "Headphones、Security、Power Banks、Cables、USB Hubs",
+          "url": "https://www.aliexpress.com/store/1710553"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "shop_name": "eufy Official Store",
+          "platform": "速卖通",
+          "region_type": "海外跨境店",
+          "found_time": "2022-06-06",
+          "tenure_years": 4.5,
+          "tenure_display": "4.5年",
+          "product_or_kw_count": "25",
+          "hot_products": "Video Doorbells、Alarm systems、Baby Monitors、相机电池、Wired Cameras",
+          "url": "https://www.aliexpress.com/store/1102138299"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "shop_name": "Shop5368117 Store",
+          "platform": "速卖通",
+          "region_type": "海外跨境店",
+          "found_time": "2019-09-26",
+          "tenure_years": 7.2,
+          "tenure_display": "7.2年",
+          "product_or_kw_count": "-",
+          "hot_products": "-",
+          "url": "https://www.aliexpress.com/store/5368117"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "shop_name": "ANKER Flagship Store",
+          "platform": "速卖通",
+          "region_type": "海外跨境店",
+          "found_time": "2021-01-26",
+          "tenure_years": 5.9,
+          "tenure_display": "5.9年",
+          "product_or_kw_count": "84",
+          "hot_products": "Power Station &...、Cables、Hub、Fast charging Zone、Adapter",
+          "url": "https://www.aliexpress.com/store/911460067"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "shop_name": "ANKER安克官方旗舰店",
+          "platform": "直播店",
+          "region_type": "国内店铺",
+          "found_time": "2021-05-20",
+          "tenure_years": 5.6,
+          "tenure_display": "5.6年",
+          "product_or_kw_count": "20",
+          "hot_products": "数码配件",
+          "url": "https://haohuo.jinritemai.com/views/shop/index?id=216006&source=labi"
+        },
+        {
+          "enterprise": "小米科技有限责任公司",
+          "short_name": "小米",
+          "shop_name": "小米移动旗舰店",
+          "platform": "天猫",
+          "region_type": "国内店铺",
+          "found_time": "-",
+          "tenure_years": 3.0,
+          "tenure_display": "3.0年",
+          "product_or_kw_count": "-",
+          "hot_products": "-",
+          "url": "https://shop240603011.taobao.com"
+        }
+      ],
+      "sku_ledger": [
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "name": "哆啦A梦IAnker官方联名苹果数据线PD20W充电器 苹果iPhone华为小米安卓手机平板通用 20W充电器+0.9m数据线",
+          "brand": "Anker",
+          "gpc": "-",
+          "listed_date": "-",
+          "price_num": 188.0,
+          "price_display": "¥188.0",
+          "source": "电商标价商品",
+          "barcode": "-"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "name": "Anker安克 35W USB-C+A充电器双口快充头 苹果iPhone华为小米手机通用Type-c 35W单充电器白色",
+          "brand": "Anker",
+          "gpc": "-",
+          "listed_date": "-",
+          "price_num": 109.0,
+          "price_display": "¥109.0",
+          "source": "电商标价商品",
+          "barcode": "-"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "name": "Anker 氮化镓 USB-C双口充电器PD60W 苹果iphone11/Xs/SE2手机快充插头 白色",
+          "brand": "Anker",
+          "gpc": "-",
+          "listed_date": "-",
+          "price_num": 249.0,
+          "price_display": "¥249.0",
+          "source": "电商标价商品",
+          "barcode": "-"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "name": "Anker 安克20W可折叠快充充电头适用iPhone14/13ipad苹果充电器 华为小米等安卓手机通用适配 20W可折叠快充头-极光白",
+          "brand": "Anker",
+          "gpc": "-",
+          "listed_date": "-",
+          "price_num": 39.9,
+          "price_display": "¥39.9",
+          "source": "电商标价商品",
+          "barcode": "-"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "name": "Anker安克 25W 5口USB苹果手机充电器/多口充电器充电头适用苹果iPhone12/11华为",
+          "brand": "Anker",
+          "gpc": "-",
+          "listed_date": "-",
+          "price_num": 66.0,
+          "price_display": "¥66.0",
+          "source": "电商标价商品",
+          "barcode": "-"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "name": "Anker 12W双口苹果手机充电器/2口USB/多口充电器头/USB电源适配器 单口2.4A快充 白色",
+          "brand": "Anker",
+          "gpc": "-",
+          "listed_date": "-",
+          "price_num": 49.0,
+          "price_display": "¥49.0",
+          "source": "电商标价商品",
+          "barcode": "-"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "name": "【张哲瀚亲选推荐】Anker安克 定制Nano星途浩瀚系列 PD20W快充充电套装 苹果安卓两款可选 【张哲瀚亲选推荐】Nano苹果充电套装",
+          "brand": "Anker",
+          "gpc": "-",
+          "listed_date": "-",
+          "price_num": 199.0,
+          "price_display": "¥199.0",
+          "source": "电商标价商品",
+          "barcode": "-"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "name": "Anker 安克NanoPD20W苹果快充充电套装iPhon...",
+          "brand": "Anker",
+          "gpc": "-",
+          "listed_date": "-",
+          "price_num": 142.0,
+          "price_display": "¥142.0",
+          "source": "电商标价商品",
+          "barcode": "-"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "name": "哆啦A梦IAnker官方联名 65WPD快充充电器充电头 苹果iPhone安卓通用 65W充电器",
+          "brand": "Anker",
+          "gpc": "-",
+          "listed_date": "-",
+          "price_num": 99.0,
+          "price_display": "¥99.0",
+          "source": "电商标价商品",
+          "barcode": "-"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "name": "Anker 安克苹果充电器Nano PD快充20W充电头适用iPhone13/12 /11pro小米 PD20W-Nano l 快充充电器",
+          "brand": "Anker",
+          "gpc": "-",
+          "listed_date": "-",
+          "price_num": 79.0,
+          "price_display": "¥79.0",
+          "source": "电商标价商品",
+          "barcode": "-"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "name": "Anker安克小闪电USB-C充电器PIQ3.0/PD30W苹果快充数据线插头适用iPhone12 30W单充电器",
+          "brand": "Anker",
+          "gpc": "-",
+          "listed_date": "-",
+          "price_num": 118.0,
+          "price_display": "¥118.0",
+          "source": "电商标价商品",
+          "barcode": "-"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "name": "Anker 氮化镓 苹果USB-C多口充电器60WPD快充头Type-C数据线插头适配器小巧充电头 白色",
+          "brand": "Anker",
+          "gpc": "-",
+          "listed_date": "-",
+          "price_num": 268.0,
+          "price_display": "¥268.0",
+          "source": "电商标价商品",
+          "barcode": "-"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "name": "Anker安克|航海王俗称海贼王联名 路飞乔巴版苹果快充NanoPD20W充电器兼容18W通用充电头 PD20W路飞充电器+1.2m路飞苹果数据线",
+          "brand": "Anker",
+          "gpc": "-",
+          "listed_date": "-",
+          "price_num": 178.0,
+          "price_display": "¥178.0",
+          "source": "电商标价商品",
+          "barcode": "-"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "name": "Anker安克65W快充充电器Type-C PD快充充电头/PPS充电器/小巧插头适用手机笔记本",
+          "brand": "Anker",
+          "gpc": "-",
+          "listed_date": "-",
+          "price_num": 109.0,
+          "price_display": "¥109.0",
+          "source": "电商标价商品",
+          "barcode": "-"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "name": "Anker 安克 氮化镓升级超能充(GaN)30W快充充电器 苹果/华为/小米/平板手机电脑通用 30W氮化镓超能充 充电器-黑色",
+          "brand": "Anker",
+          "gpc": "-",
+          "listed_date": "-",
+          "price_num": 129.0,
+          "price_display": "¥129.0",
+          "source": "电商标价商品",
+          "barcode": "-"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "name": "Anker安克苹果充电器快充PD20W快充头可折叠MFi认证3倍快充iPone兼容iPhone14/13/12/11/Promax等蓝 【晨雾蓝苹果套装】20W可折叠头+0.9米快充线",
+          "brand": "Anker",
+          "gpc": "-",
+          "listed_date": "-",
+          "price_num": 89.0,
+          "price_display": "¥89.0",
+          "source": "电商标价商品",
+          "barcode": "-"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "name": "Anker安克|航海王俗称海贼王联名艾斯版65W大功率PD充电头三插口快充氮化镓苹果安卓手机平板通用 65W 艾斯款充电器",
+          "brand": "Anker",
+          "gpc": "-",
+          "listed_date": "-",
+          "price_num": 179.0,
+          "price_display": "¥179.0",
+          "source": "电商标价商品",
+          "barcode": "-"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "name": "Anker安克 氮化镓升级超能充(GaN)65W快充充电器 苹果/华为/小米/平板手机电脑通用 新升级氮化镓 超能充 65W单充电头-黑色",
+          "brand": "Anker",
+          "gpc": "-",
+          "listed_date": "-",
+          "price_num": 175.0,
+          "price_display": "¥175.0",
+          "source": "电商标价商品",
+          "barcode": "-"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "name": "Anker安克 小彩充PD20W紫色绿色苹果快充充电器iPhone12/11/SE/XR/XS手机 薄荷绿 0.9m充电套装",
+          "brand": "Anker",
+          "gpc": "-",
+          "listed_date": "-",
+          "price_num": 162.8,
+          "price_display": "¥162.8",
+          "source": "电商标价商品",
+          "barcode": "-"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "name": "Anker安克 氮化镓升级超能充(GaN)45W快充充电器 苹果/华为/小米/平板手机电脑通用 氮化镓45W充电器+0.9m苹果快充线黑色套装",
+          "brand": "Anker",
+          "gpc": "-",
+          "listed_date": "-",
+          "price_num": 210.0,
+          "price_display": "¥210.0",
+          "source": "电商标价商品",
+          "barcode": "-"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "name": "Anker 移动电源(2.5万,165W,自带双线)",
+          "brand": "Anker",
+          "gpc": "电池和充电器 / 电池",
+          "listed_date": "2025-04-11",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06978252853733"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "name": "AnkerZolo移动电源(2万,45W,自带C线)",
+          "brand": "Anker",
+          "gpc": "电池和充电器 / 电池、充电器组合装",
+          "listed_date": "2025-04-07",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06978252853498"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "name": "AnkerZolo移动电源(1万,35W,自带C线)",
+          "brand": "Anker",
+          "gpc": "电池和充电器 / 电池、充电器组合装",
+          "listed_date": "2025-04-07",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06978252853559"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "name": "Anker Zolo移动电源(1万,35W,自带C线)",
+          "brand": "Anker",
+          "gpc": "电池和充电器 / 电池、充电器组合装",
+          "listed_date": "2025-04-07",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06978252853566"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "name": "Anker Nano移动电源 (5K,超薄磁吸)",
+          "brand": "Anker",
+          "gpc": "电池和充电器 / 电池、充电器组合装",
+          "listed_date": "2025-03-21",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06978252853641"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "name": "Anker Nano移动电源 (5K,超薄磁吸)",
+          "brand": "Anker",
+          "gpc": "电池和充电器 / 电池、充电器组合装",
+          "listed_date": "2025-03-21",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06978252853658"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "name": "AnkerNanoCharger(130W,6Ports)充电器",
+          "brand": "Anker",
+          "gpc": "电池和充电器 / 电池、充电器组合装",
+          "listed_date": "2025-03-14",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06978252853580"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "name": "AnkerNano充电器(45W,1C)",
+          "brand": "Anker",
+          "gpc": "电池和充电器 / 充电器",
+          "listed_date": "2025-03-14",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06978252853429"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "name": "AnkerNano充电器(45W,1C)",
+          "brand": "Anker",
+          "gpc": "电池和充电器 / 充电器",
+          "listed_date": "2025-03-14",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06978252853412"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "name": "AnkerNano充电器(45W,1C)",
+          "brand": "Anker",
+          "gpc": "电池和充电器 / 充电器",
+          "listed_date": "2025-03-14",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06978252853443"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "name": "AnkerNano充电器(45W,1C)",
+          "brand": "Anker",
+          "gpc": "电池和充电器 / 充电器",
+          "listed_date": "2025-03-14",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06978252853436"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "name": "Anker Nano 移动电源(10K,45W,自带伸缩USB-C线)",
+          "brand": "Anker",
+          "gpc": "电池和充电器 / 电池、充电器组合装",
+          "listed_date": "2025-02-28",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06978252853351"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "name": "Anker三合一移动电源(30W)",
+          "brand": "Anker",
+          "gpc": "电池和充电器 / 电池、充电器组合装",
+          "listed_date": "2025-02-28",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06978252853320"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "name": "Anker Nano 移动电源(36Wh, 45W, 自带伸缩USB-C线)",
+          "brand": "Anker",
+          "gpc": "电池和充电器 / 电池、充电器组合装",
+          "listed_date": "2025-02-28",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06978252853375"
+        },
+        {
+          "enterprise": "安克创新科技股份有限公司",
+          "short_name": "安克",
+          "name": "Anker633MagneticBattery(MagGo)磁吸无线充移动电源",
+          "brand": "Anker",
+          "gpc": "电池和充电器 / 电池、充电器组合装",
+          "listed_date": "2025-02-26",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06978252853306"
+        },
+        {
+          "enterprise": "小米科技有限责任公司",
+          "short_name": "小米",
+          "name": "小米电视4A32英寸",
+          "brand": "小米",
+          "gpc": "电视机 / 电视机",
+          "listed_date": "2019-12-01",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06954176836434"
+        },
+        {
+          "enterprise": "小米科技有限责任公司",
+          "short_name": "小米",
+          "name": "小米电视4S75英寸",
+          "brand": "小米",
+          "gpc": "电视机 / 电视机",
+          "listed_date": "2019-11-30",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06941059613916"
+        },
+        {
+          "enterprise": "小米科技有限责任公司",
+          "short_name": "小米",
+          "name": "小米电视4A58英寸",
+          "brand": "小米",
+          "gpc": "电视机 / 电视机",
+          "listed_date": "2019-11-10",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06941059614166"
+        },
+        {
+          "enterprise": "小米科技有限责任公司",
+          "short_name": "小米",
+          "name": "小米路由器AC2100(黑色)",
+          "brand": "MI",
+          "gpc": "计算机网络设备 / 网络路由器",
+          "listed_date": "2019-07-31",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06941059623335"
+        },
+        {
+          "enterprise": "小米科技有限责任公司",
+          "short_name": "小米",
+          "name": "小米路由器4A百兆版(白色)",
+          "brand": "MI",
+          "gpc": "计算机网络设备 / 网络路由器",
+          "listed_date": "2019-07-31",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06941059610137"
+        },
+        {
+          "enterprise": "小米科技有限责任公司",
+          "short_name": "小米",
+          "name": "小米路由器4C(白色)印度版",
+          "brand": "MI",
+          "gpc": "计算机网络设备 / 网络路由器",
+          "listed_date": "2019-07-31",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06941059614067"
+        },
+        {
+          "enterprise": "小米科技有限责任公司",
+          "short_name": "小米",
+          "name": "小米路由器Mesh",
+          "brand": "MI",
+          "gpc": "计算机网络设备 / 网络路由器",
+          "listed_date": "2019-04-30",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06954176837257"
+        },
+        {
+          "enterprise": "小米科技有限责任公司",
+          "short_name": "小米",
+          "name": "小米路由器R3GV2",
+          "brand": "MI",
+          "gpc": "计算机网络设备 / 网络路由器",
+          "listed_date": "2019-03-31",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06941059623250"
+        },
+        {
+          "enterprise": "小米科技有限责任公司",
+          "short_name": "小米",
+          "name": "小米小爱触屏音箱超级通话版",
+          "brand": "MI",
+          "gpc": "家用音响设备 / 家用音响扬声器-单个",
+          "listed_date": "2019-03-31",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06941059624417"
+        },
+        {
+          "enterprise": "小米科技有限责任公司",
+          "short_name": "小米",
+          "name": "小米小爱音箱Play",
+          "brand": "MI",
+          "gpc": "家用音响设备 / 家用音响扬声器-单个",
+          "listed_date": "2019-03-31",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06941059623090"
+        },
+        {
+          "enterprise": "小米科技有限责任公司",
+          "short_name": "小米",
+          "name": "小米小爱触屏音箱",
+          "brand": "MI",
+          "gpc": "家用音响设备 / 家用音响扬声器-单个",
+          "listed_date": "2019-03-31",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06941059624394"
+        },
+        {
+          "enterprise": "小米科技有限责任公司",
+          "short_name": "小米",
+          "name": "小米路由器Mesh",
+          "brand": "MI",
+          "gpc": "计算机网络设备 / 网络路由器",
+          "listed_date": "2019-03-31",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06941059601067"
+        },
+        {
+          "enterprise": "小米科技有限责任公司",
+          "short_name": "小米",
+          "name": "小米小爱触屏音箱超级通话版",
+          "brand": "MI",
+          "gpc": "家用音响设备 / 家用音响扬声器-单个",
+          "listed_date": "2019-03-31",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06941059624400"
+        },
+        {
+          "enterprise": "小米科技有限责任公司",
+          "short_name": "小米",
+          "name": "小米路由器4A千兆版(白色)CE版",
+          "brand": "MI",
+          "gpc": "计算机网络设备 / 网络路由器",
+          "listed_date": "2019-01-31",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06941059623267"
+        },
+        {
+          "enterprise": "小米科技有限责任公司",
+          "short_name": "小米",
+          "name": "小米电视4S65英寸",
+          "brand": "小米",
+          "gpc": "电视机 / 电视机",
+          "listed_date": "2019-01-08",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06941059606901"
+        },
+        {
+          "enterprise": "小米科技有限责任公司",
+          "short_name": "小米",
+          "name": "小米电视4S50英寸",
+          "brand": "小米",
+          "gpc": "电视机 / 电视机",
+          "listed_date": "2018-12-31",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06941059601593"
+        },
+        {
+          "enterprise": "小米科技有限责任公司",
+          "short_name": "小米",
+          "name": "小米电视4A50英寸",
+          "brand": "小米",
+          "gpc": "电视机 / 电视机",
+          "listed_date": "2018-12-31",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06954176894281"
+        },
+        {
+          "enterprise": "小米科技有限责任公司",
+          "short_name": "小米",
+          "name": "米家空调(大1P/定频/三级能效)",
+          "brand": "米家",
+          "gpc": "空调、制冷和通风设备 / 空调、制冷设备-固定式",
+          "listed_date": "2018-12-19",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06941059618409"
+        },
+        {
+          "enterprise": "小米科技有限责任公司",
+          "short_name": "小米",
+          "name": "小米盒子4SE",
+          "brand": "小米",
+          "gpc": "视频接收和安装设备 / 机顶盒",
+          "listed_date": "2018-12-02",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06941059605133"
+        },
+        {
+          "enterprise": "小米科技有限责任公司",
+          "short_name": "小米",
+          "name": "小米电视4A65英寸",
+          "brand": "小米",
+          "gpc": "电视机 / 电视机",
+          "listed_date": "2018-11-30",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06954176828781"
+        },
+        {
+          "enterprise": "小米科技有限责任公司",
+          "short_name": "小米",
+          "name": "小米电视65英寸壁画分体",
+          "brand": "小米",
+          "gpc": "电视机 / 电视机",
+          "listed_date": "2018-10-31",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06941059606925"
+        },
+        {
+          "enterprise": "小米科技有限责任公司",
+          "short_name": "小米",
+          "name": "小米盒子4",
+          "brand": "小米",
+          "gpc": "视频接收和安装设备 / 机顶盒",
+          "listed_date": "2018-10-31",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06954176839633"
+        },
+        {
+          "enterprise": "小米科技有限责任公司",
+          "short_name": "小米",
+          "name": "小米电视465英寸全面屏旗舰版",
+          "brand": "小米",
+          "gpc": "电视机 / 电视机",
+          "listed_date": "2018-09-30",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06941059611332"
+        },
+        {
+          "enterprise": "小米科技有限责任公司",
+          "short_name": "小米",
+          "name": "米家互联网空调(1.5匹/变频/一级能效)",
+          "brand": "米家",
+          "gpc": "空调、制冷和通风设备 / 空调、制冷设备-固定式",
+          "listed_date": "2018-08-16",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06941059614050"
+        },
+        {
+          "enterprise": "小米科技有限责任公司",
+          "short_name": "小米",
+          "name": "小米电视4C32英寸",
+          "brand": "小米",
+          "gpc": "电视机 / 电视机",
+          "listed_date": "2018-07-31",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06941059603788"
+        },
+        {
+          "enterprise": "小米科技有限责任公司",
+          "short_name": "小米",
+          "name": "小米电视4C43英寸黑色",
+          "brand": "小米",
+          "gpc": "电视机 / 电视机",
+          "listed_date": "2018-07-31",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06954176839787"
+        },
+        {
+          "enterprise": "小米科技有限责任公司",
+          "short_name": "小米",
+          "name": "小米小爱音箱万能遥控版",
+          "brand": "MI",
+          "gpc": "家用音响设备 / 家用音响扬声器-单个",
+          "listed_date": "2018-07-31",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06941059619772"
+        },
+        {
+          "enterprise": "小米科技有限责任公司",
+          "short_name": "小米",
+          "name": "小米电视4S32英寸",
+          "brand": "小米",
+          "gpc": "电视机 / 电视机",
+          "listed_date": "2018-07-31",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06954176894250"
+        },
+        {
+          "enterprise": "小米科技有限责任公司",
+          "short_name": "小米",
+          "name": "小米电视4X55英寸",
+          "brand": "小米",
+          "gpc": "电视机 / 电视机",
+          "listed_date": "2018-04-30",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06941059602804"
+        },
+        {
+          "enterprise": "小米科技有限责任公司",
+          "short_name": "小米",
+          "name": "小爱音箱mini",
+          "brand": "MI",
+          "gpc": "家用音响设备 / 家用音响扬声器-单个",
+          "listed_date": "2018-03-31",
+          "price_num": null,
+          "price_display": "-",
+          "source": "零售条码商品",
+          "barcode": "06941059625032"
+        }
+      ],
+      "caliber_formal": {
+        "data_scope": "分析对象为 2 家对标企业（安克创新科技股份有限公司、小米科技有限责任公司）；统一采集各主体多页零售条码商品（单页严格≤10条，含上架日期与 GPC 分类）、电商商品标价快照、国内外电商渠道店铺与开店时间、品牌矩阵及全量公开专利与商标概况。",
+        "reference_basis": "公开商品条码零售目录（含上架日期与 GPC 国际商品分类）、电商平台商品明细与标价快照、国内外电商店铺渠道及开店资历记录，以及国家知识产权局公开专利结构与商标注册状态统计数据。",
+        "attention_points": [
+          "单主体工商口径边界：本对比严格按输入的单个法定企业名称匹配数据；大型科技集团往往通过多家全资子公司或生态链企业分别备案商品条码、运营天猫/京东旗舰店及持有商标专利，对比结果仅代表所选单体法人资产。",
+          "分页采样与上新日期边界：企业零售商品明细接口单页上限为 10 条，多页采样（如 6 页共 60 条）展示按默认排序靠前的核心商品波次，用于洞察上新节奏与主力类目特征，不代表历史全量上新分布。",
+          "价格与品牌口径透明：电商标价仅基于已公开正数标价样本统计，未披露标价主体不以零值替代；品牌汇总同时标注专项品牌库与条码/店铺实采来源。",
+          "雷达图相对归一化说明：五维综合对比雷达图按参与对标企业间的相对最大值映射至 100 分，仅反映组内相对强弱，不等同行业绝对评级。"
+        ],
+        "attention_text": "1. 单主体工商口径边界：本对比严格按输入的单个法定企业名称匹配数据；大型科技集团往往通过多家全资子公司或生态链企业分别备案商品条码、运营天猫/京东旗舰店及持有商标专利，对比结果仅代表所选单体法人资产。 2. 分页采样与上新日期边界：企业零售商品明细接口单页上限为 10 条，多页采样（如 6 页共 60 条）展示按默认排序靠前的核心商品波次，用于洞察上新节奏与主力类目特征，不代表历史全量上新分布。 3. 价格与品牌口径透明：电商标价仅基于已公开正数标价样本统计，未披露标价主体不以零值替代；品牌汇总同时标注专项品牌库与条码/店铺实采来源。 4. 雷达图相对归一化说明：五维综合对比雷达图按参与对标企业间的相对最大值映射至 100 分，仅反映组内相对强弱，不等同行业绝对评级。"
+      },
+      "data_hygiene": {
+        "raw_records": 207,
+        "dedup_removed": 0,
+        "clean_records": 207,
+        "anomaly_count": 0,
+        "anomalies": [],
+        "datasets": [
+          {
+            "dataset": "安克零售商品",
+            "raw_count": 60,
+            "dedup_removed": 0,
+            "clean_count": 60,
+            "anomaly_count": 0,
+            "anomalies": []
+          },
+          {
+            "dataset": "安克电商商品",
+            "raw_count": 40,
+            "dedup_removed": 0,
+            "clean_count": 40,
+            "anomaly_count": 0,
+            "anomalies": []
+          },
+          {
+            "dataset": "安克国内渠道",
+            "raw_count": 6,
+            "dedup_removed": 0,
+            "clean_count": 6,
+            "anomaly_count": 0,
+            "anomalies": []
+          },
+          {
+            "dataset": "小米零售商品",
+            "raw_count": 60,
+            "dedup_removed": 0,
+            "clean_count": 60,
+            "anomaly_count": 0,
+            "anomalies": []
+          },
+          {
+            "dataset": "小米电商商品",
+            "raw_count": 40,
+            "dedup_removed": 0,
+            "clean_count": 40,
+            "anomaly_count": 0,
+            "anomalies": []
+          },
+          {
+            "dataset": "小米国内渠道",
+            "raw_count": 1,
+            "dedup_removed": 0,
+            "clean_count": 1,
+            "anomaly_count": 0,
+            "anomalies": []
+          }
+        ],
+        "summary_text": "核查商品/品牌/渠道原始明细 207 条，清洗后有效 207 条。",
+        "findings_and_actions": [
+          {
+            "问题类型": "部分企业电商公开标价缺失",
+            "发现情况": "「小米」当前电商商品目录以分销/规格条目为主，未附带公开挂牌价格字段。",
+            "处理方式": "已诚实标注「未公开标价」且不以 0 元充数，仅对具备真实有效标价的企业计算价格四分位。"
+          },
+          {
+            "问题类型": "品牌专项库覆盖补充校准",
+            "发现情况": "「安克」在美业/细分品牌专项库未收录明细记录。",
+            "处理方式": "已自动融合零售商品条码实采品牌与国内外店铺品牌清单完成交叉补全，并清晰披露来源口径。"
+          }
+        ]
+      },
+      "dry_run": false
+    }
+  },
+  "representative_records": [
+    {
+      "enterprise": "安克创新科技股份有限公司",
+      "short_name": "安克",
+      "name": "哆啦A梦IAnker官方联名苹果数据线PD20W充电器 苹果iPhone华为小米安卓手机平板通用 20W充电器+0.9m数据线",
+      "brand": "Anker",
+      "gpc": "-",
+      "listed_date": "-",
+      "price_num": 188.0,
+      "price_display": "¥188.0",
+      "source": "电商标价商品",
+      "barcode": "-"
+    },
+    {
+      "enterprise": "安克创新科技股份有限公司",
+      "short_name": "安克",
+      "name": "Anker安克 35W USB-C+A充电器双口快充头 苹果iPhone华为小米手机通用Type-c 35W单充电器白色",
+      "brand": "Anker",
+      "gpc": "-",
+      "listed_date": "-",
+      "price_num": 109.0,
+      "price_display": "¥109.0",
+      "source": "电商标价商品",
+      "barcode": "-"
+    },
+    {
+      "enterprise": "安克创新科技股份有限公司",
+      "short_name": "安克",
+      "name": "Anker 氮化镓 USB-C双口充电器PD60W 苹果iphone11/Xs/SE2手机快充插头 白色",
+      "brand": "Anker",
+      "gpc": "-",
+      "listed_date": "-",
+      "price_num": 249.0,
+      "price_display": "¥249.0",
+      "source": "电商标价商品",
+      "barcode": "-"
+    },
+    {
+      "enterprise": "安克创新科技股份有限公司",
+      "short_name": "安克",
+      "name": "Anker 安克20W可折叠快充充电头适用iPhone14/13ipad苹果充电器 华为小米等安卓手机通用适配 20W可折叠快充头-极光白",
+      "brand": "Anker",
+      "gpc": "-",
+      "listed_date": "-",
+      "price_num": 39.9,
+      "price_display": "¥39.9",
+      "source": "电商标价商品",
+      "barcode": "-"
+    },
+    {
+      "enterprise": "安克创新科技股份有限公司",
+      "short_name": "安克",
+      "name": "Anker安克 25W 5口USB苹果手机充电器/多口充电器充电头适用苹果iPhone12/11华为",
+      "brand": "Anker",
+      "gpc": "-",
+      "listed_date": "-",
+      "price_num": 66.0,
+      "price_display": "¥66.0",
+      "source": "电商标价商品",
+      "barcode": "-"
+    },
+    {
+      "enterprise": "安克创新科技股份有限公司",
+      "short_name": "安克",
+      "name": "Anker 12W双口苹果手机充电器/2口USB/多口充电器头/USB电源适配器 单口2.4A快充 白色",
+      "brand": "Anker",
+      "gpc": "-",
+      "listed_date": "-",
+      "price_num": 49.0,
+      "price_display": "¥49.0",
+      "source": "电商标价商品",
+      "barcode": "-"
+    },
+    {
+      "enterprise": "安克创新科技股份有限公司",
+      "short_name": "安克",
+      "name": "【张哲瀚亲选推荐】Anker安克 定制Nano星途浩瀚系列 PD20W快充充电套装 苹果安卓两款可选 【张哲瀚亲选推荐】Nano苹果充电套装",
+      "brand": "Anker",
+      "gpc": "-",
+      "listed_date": "-",
+      "price_num": 199.0,
+      "price_display": "¥199.0",
+      "source": "电商标价商品",
+      "barcode": "-"
+    },
+    {
+      "enterprise": "安克创新科技股份有限公司",
+      "short_name": "安克",
+      "name": "Anker 安克NanoPD20W苹果快充充电套装iPhon...",
+      "brand": "Anker",
+      "gpc": "-",
+      "listed_date": "-",
+      "price_num": 142.0,
+      "price_display": "¥142.0",
+      "source": "电商标价商品",
+      "barcode": "-"
+    },
+    {
+      "enterprise": "安克创新科技股份有限公司",
+      "short_name": "安克",
+      "name": "哆啦A梦IAnker官方联名 65WPD快充充电器充电头 苹果iPhone安卓通用 65W充电器",
+      "brand": "Anker",
+      "gpc": "-",
+      "listed_date": "-",
+      "price_num": 99.0,
+      "price_display": "¥99.0",
+      "source": "电商标价商品",
+      "barcode": "-"
+    },
+    {
+      "enterprise": "安克创新科技股份有限公司",
+      "short_name": "安克",
+      "name": "Anker 安克苹果充电器Nano PD快充20W充电头适用iPhone13/12 /11pro小米 PD20W-Nano l 快充充电器",
+      "brand": "Anker",
+      "gpc": "-",
+      "listed_date": "-",
+      "price_num": 79.0,
+      "price_display": "¥79.0",
+      "source": "电商标价商品",
+      "barcode": "-"
+    },
+    {
+      "enterprise": "安克创新科技股份有限公司",
+      "short_name": "安克",
+      "name": "Anker安克小闪电USB-C充电器PIQ3.0/PD30W苹果快充数据线插头适用iPhone12 30W单充电器",
+      "brand": "Anker",
+      "gpc": "-",
+      "listed_date": "-",
+      "price_num": 118.0,
+      "price_display": "¥118.0",
+      "source": "电商标价商品",
+      "barcode": "-"
+    },
+    {
+      "enterprise": "安克创新科技股份有限公司",
+      "short_name": "安克",
+      "name": "Anker 氮化镓 苹果USB-C多口充电器60WPD快充头Type-C数据线插头适配器小巧充电头 白色",
+      "brand": "Anker",
+      "gpc": "-",
+      "listed_date": "-",
+      "price_num": 268.0,
+      "price_display": "¥268.0",
+      "source": "电商标价商品",
+      "barcode": "-"
+    },
+    {
+      "enterprise": "安克创新科技股份有限公司",
+      "short_name": "安克",
+      "name": "Anker安克|航海王俗称海贼王联名 路飞乔巴版苹果快充NanoPD20W充电器兼容18W通用充电头 PD20W路飞充电器+1.2m路飞苹果数据线",
+      "brand": "Anker",
+      "gpc": "-",
+      "listed_date": "-",
+      "price_num": 178.0,
+      "price_display": "¥178.0",
+      "source": "电商标价商品",
+      "barcode": "-"
+    },
+    {
+      "enterprise": "安克创新科技股份有限公司",
+      "short_name": "安克",
+      "name": "Anker安克65W快充充电器Type-C PD快充充电头/PPS充电器/小巧插头适用手机笔记本",
+      "brand": "Anker",
+      "gpc": "-",
+      "listed_date": "-",
+      "price_num": 109.0,
+      "price_display": "¥109.0",
+      "source": "电商标价商品",
+      "barcode": "-"
+    },
+    {
+      "enterprise": "安克创新科技股份有限公司",
+      "short_name": "安克",
+      "name": "Anker 安克 氮化镓升级超能充(GaN)30W快充充电器 苹果/华为/小米/平板手机电脑通用 30W氮化镓超能充 充电器-黑色",
+      "brand": "Anker",
+      "gpc": "-",
+      "listed_date": "-",
+      "price_num": 129.0,
+      "price_display": "¥129.0",
+      "source": "电商标价商品",
+      "barcode": "-"
+    },
+    {
+      "enterprise": "安克创新科技股份有限公司",
+      "short_name": "安克",
+      "name": "Anker安克苹果充电器快充PD20W快充头可折叠MFi认证3倍快充iPone兼容iPhone14/13/12/11/Promax等蓝 【晨雾蓝苹果套装】20W可折叠头+0.9米快充线",
+      "brand": "Anker",
+      "gpc": "-",
+      "listed_date": "-",
+      "price_num": 89.0,
+      "price_display": "¥89.0",
+      "source": "电商标价商品",
+      "barcode": "-"
+    },
+    {
+      "enterprise": "安克创新科技股份有限公司",
+      "short_name": "安克",
+      "name": "Anker安克|航海王俗称海贼王联名艾斯版65W大功率PD充电头三插口快充氮化镓苹果安卓手机平板通用 65W 艾斯款充电器",
+      "brand": "Anker",
+      "gpc": "-",
+      "listed_date": "-",
+      "price_num": 179.0,
+      "price_display": "¥179.0",
+      "source": "电商标价商品",
+      "barcode": "-"
+    },
+    {
+      "enterprise": "安克创新科技股份有限公司",
+      "short_name": "安克",
+      "name": "Anker安克 氮化镓升级超能充(GaN)65W快充充电器 苹果/华为/小米/平板手机电脑通用 新升级氮化镓 超能充 65W单充电头-黑色",
+      "brand": "Anker",
+      "gpc": "-",
+      "listed_date": "-",
+      "price_num": 175.0,
+      "price_display": "¥175.0",
+      "source": "电商标价商品",
+      "barcode": "-"
+    },
+    {
+      "enterprise": "安克创新科技股份有限公司",
+      "short_name": "安克",
+      "name": "Anker安克 小彩充PD20W紫色绿色苹果快充充电器iPhone12/11/SE/XR/XS手机 薄荷绿 0.9m充电套装",
+      "brand": "Anker",
+      "gpc": "-",
+      "listed_date": "-",
+      "price_num": 162.8,
+      "price_display": "¥162.8",
+      "source": "电商标价商品",
+      "barcode": "-"
+    },
+    {
+      "enterprise": "安克创新科技股份有限公司",
+      "short_name": "安克",
+      "name": "Anker安克 氮化镓升级超能充(GaN)45W快充充电器 苹果/华为/小米/平板手机电脑通用 氮化镓45W充电器+0.9m苹果快充线黑色套装",
+      "brand": "Anker",
+      "gpc": "-",
+      "listed_date": "-",
+      "price_num": 210.0,
+      "price_display": "¥210.0",
+      "source": "电商标价商品",
+      "barcode": "-"
+    }
+  ],
+  "insights": [
+    {
+      "feature": "SKU 矩阵与标价格局",
+      "evidence": "商品规模与品类定位分化显著（小米 体量居首）",
+      "interpretation": "「安克」零售 742 款 / 电商 1,929 款（电商中位价 ¥176.5，覆盖 40 条标价）；「小米」零售 1,838 款 / 电商 1,170 款（电商公开目录暂未标价）。建议结合各自核心 GPC 类目与公开标价区间，区分垂直单品深耕与全生态多品类扩张路径。"
+    },
+    {
+      "feature": "SKU 上架时间对标",
+      "evidence": "基于上架日期追踪新品发布波次，「安克」近两年上新占比更高",
+      "interpretation": "「安克」有效上架日期 19/60 款（跨度 2024-06-17~2025-04-11，峰值 2025-03 上新 7 款）；「小米」有效上架日期 60/60 款（跨度 2015-10-31~2019-12-01，峰值 2018 上新 19 款）。上架时间分布差异既反映产品迭代周期，也提示条码备案主体归属差异（大型生态企业新品常由关联生态链/子公司备案），应核对条码备案企业与集团的关系。"
+    },
+    {
+      "feature": "渠道广度与开店资历",
+      "evidence": "「安克」直营与出海多平台渠道沉淀更深",
+      "interpretation": "「安克」识别店铺 11 家（国内 7 / 海外 4，覆盖 1688、京东、天猫、直播店、速卖通，最早开店 2015-02-15）；「小米」识别店铺 1 家（国内 1 / 海外 0，覆盖 天猫，最早开店 -）。多平台直营矩阵与长达数年的老店资历可显著降低单渠道获客波动，是品牌抗周期复购的重要底座。"
+    },
+    {
+      "feature": "专利与品牌商标",
+      "evidence": "知产底座高度分化：发明技术壁垒 vs 外观与品类防御并重",
+      "interpretation": "「安克」专利 3,509 件（发明占 37.0%、外观 754 件）、有效商标 641 件（近一年申请 97 件）；「小米」专利 9,436 件（发明占 93.8%、外观 219 件）、有效商标 16,333 件（近一年申请 383 件）。建议围绕高专利密度品类评估技术溢价与专利 FTO 边界，同时核对多品牌商标尼斯分类全覆盖防线。"
+    }
+  ],
+  "data_source": {
+    "mcp_server": "goods-mcp-server",
+    "scenario_mode": "compare",
+    "products": [
+      {
+        "name": "企业零售与电商商品明细",
+        "product_id": "66c33eff3c0917a9a02feb9d"
+      },
+      {
+        "name": "国内外电商店铺渠道分析",
+        "product_id": "672b3125338beb3ec2f5dc43"
+      },
+      {
+        "name": "商品品牌明细分析",
+        "product_id": "66c702b725f04ab44cd24d5e"
+      },
+      {
+        "name": "企业专利结构与年度趋势",
+        "product_id": "66d5b7df537c3f61d646c230"
+      },
+      {
+        "name": "企业商标注册概况",
+        "product_id": "671357d127ab3417e1f3f21b"
+      }
+    ],
+    "generated_at": "2026-12-09T00:50:13+08:00",
+    "dry_run": false,
+    "pagination": {
+      "安克·零售商品": {
+        "page_size": 10,
+        "max_pages": 6,
+        "upstream_total": 742,
+        "latest_total": 742,
+        "total_pages": 75,
+        "pages_fetched": 6,
+        "pages_succeeded": 6,
+        "rows_fetched": 60,
+        "rows_scanned": 60,
+        "remaining_rows": 682,
+        "source_exhausted": false,
+        "stop_reason": "max_pages",
+        "failed_page": null,
+        "repeated_from_page": null
+      },
+      "安克·电商商品": {
+        "page_size": 10,
+        "max_pages": 4,
+        "upstream_total": 1929,
+        "latest_total": 1929,
+        "total_pages": 193,
+        "pages_fetched": 4,
+        "pages_succeeded": 4,
+        "rows_fetched": 40,
+        "rows_scanned": 40,
+        "remaining_rows": 1889,
+        "source_exhausted": false,
+        "stop_reason": "max_pages",
+        "failed_page": null,
+        "repeated_from_page": null
+      },
+      "小米·零售商品": {
+        "page_size": 10,
+        "max_pages": 6,
+        "upstream_total": 1838,
+        "latest_total": 1838,
+        "total_pages": 184,
+        "pages_fetched": 6,
+        "pages_succeeded": 6,
+        "rows_fetched": 60,
+        "rows_scanned": 60,
+        "remaining_rows": 1778,
+        "source_exhausted": false,
+        "stop_reason": "max_pages",
+        "failed_page": null,
+        "repeated_from_page": null
+      },
+      "小米·电商商品": {
+        "page_size": 10,
+        "max_pages": 4,
+        "upstream_total": 1170,
+        "latest_total": 1170,
+        "total_pages": 117,
+        "pages_fetched": 4,
+        "pages_succeeded": 4,
+        "rows_fetched": 40,
+        "rows_scanned": 40,
+        "remaining_rows": 1130,
+        "source_exhausted": false,
+        "stop_reason": "max_pages",
+        "failed_page": null,
+        "repeated_from_page": null
+      }
+    },
+    "data_hygiene": {
+      "raw_records": 207,
+      "dedup_removed": 0,
+      "clean_records": 207,
+      "anomaly_count": 0,
+      "anomalies": [],
+      "datasets": [
+        {
+          "dataset": "安克零售商品",
+          "raw_count": 60,
+          "dedup_removed": 0,
+          "clean_count": 60,
+          "anomaly_count": 0,
+          "anomalies": []
+        },
+        {
+          "dataset": "安克电商商品",
+          "raw_count": 40,
+          "dedup_removed": 0,
+          "clean_count": 40,
+          "anomaly_count": 0,
+          "anomalies": []
+        },
+        {
+          "dataset": "安克国内渠道",
+          "raw_count": 6,
+          "dedup_removed": 0,
+          "clean_count": 6,
+          "anomaly_count": 0,
+          "anomalies": []
+        },
+        {
+          "dataset": "小米零售商品",
+          "raw_count": 60,
+          "dedup_removed": 0,
+          "clean_count": 60,
+          "anomaly_count": 0,
+          "anomalies": []
+        },
+        {
+          "dataset": "小米电商商品",
+          "raw_count": 40,
+          "dedup_removed": 0,
+          "clean_count": 40,
+          "anomaly_count": 0,
+          "anomalies": []
+        },
+        {
+          "dataset": "小米国内渠道",
+          "raw_count": 1,
+          "dedup_removed": 0,
+          "clean_count": 1,
+          "anomaly_count": 0,
+          "anomalies": []
+        }
+      ],
+      "summary_text": "核查商品/品牌/渠道原始明细 207 条，清洗后有效 207 条。",
+      "findings_and_actions": [
+        {
+          "问题类型": "部分企业电商公开标价缺失",
+          "发现情况": "「小米」当前电商商品目录以分销/规格条目为主，未附带公开挂牌价格字段。",
+          "处理方式": "已诚实标注「未公开标价」且不以 0 元充数，仅对具备真实有效标价的企业计算价格四分位。"
+        },
+        {
+          "问题类型": "品牌专项库覆盖补充校准",
+          "发现情况": "「安克」在美业/细分品牌专项库未收录明细记录。",
+          "处理方式": "已自动融合零售商品条码实采品牌与国内外店铺品牌清单完成交叉补全，并清晰披露来源口径。"
+        }
+      ]
+    },
+    "quality_report": {
+      "total_sections": 5,
+      "populated_sections": 5,
+      "empty_sections": 0,
+      "coverage_pct": 100,
+      "section_coverage_pct": 100,
+      "detail_coverage": [
+        {
+          "scope": "安克·零售商品",
+          "fetched": 60,
+          "total": 742,
+          "pct": 8.09,
+          "status": "partial"
+        },
+        {
+          "scope": "安克·电商商品",
+          "fetched": 40,
+          "total": 1929,
+          "pct": 2.07,
+          "status": "partial"
+        },
+        {
+          "scope": "小米·零售商品",
+          "fetched": 60,
+          "total": 1838,
+          "pct": 3.26,
+          "status": "partial"
+        },
+        {
+          "scope": "小米·电商商品",
+          "fetched": 40,
+          "total": 1170,
+          "pct": 3.42,
+          "status": "partial"
+        }
+      ],
+      "field_completeness": {
+        "basis": "代表记录",
+        "filled": 140,
+        "slots": 200,
+        "pct": 70.0
+      },
+      "scope_note": "章节覆盖 5/5 · 4 项明细部分采集，例 安克·电商商品 40/1,929，按样本解读 · 代表记录字段完整率约 70%（140/200）"
+    },
+    "enabled_modules": {
+      "mode": "compare",
+      "deep_probe_enabled": true
+    },
+    "call_usage": {
+      "executed_requests": 30,
+      "reused_requests": 0,
+      "scope": "current_report_only"
+    }
+  },
+  "deliverables": [
+    {
+      "kind": "docx",
+      "title": "竞争企业商品与知识产权比较报告（Word）",
+      "path": "竞争企业商品与知识产权比较报告_安克_vs_小米.docx"
+    },
+    {
+      "kind": "data_json",
+      "title": "结构化分析数据包",
+      "path": "data.json"
+    }
+  ],
+  "data_insights": [
+    {
+      "topic": "商品与渠道",
+      "evidence": "商品数量最多的是小米 (3,008)，店铺数量最多的是安克 (11店)",
+      "conclusion": "商品数量和店铺数量衡量不同维度，先按型号去重，再比较同一渠道在售率与近月动销",
+      "tag": "核查重点",
+      "tone": "info",
+      "sentence": "商品数量最多的是小米 (3,008)，店铺数量最多的是安克 (11店)。商品数量和店铺数量衡量不同维度，先按型号去重，再比较同一渠道在售率与近月动销。",
+      "index": "01",
+      "scope_note": "章节覆盖 5/5 · 4 项明细部分采集，例 安克·电商商品 40/1,929，按样本解读 · 代表记录字段完整率约 70%（140/200）"
+    },
+    {
+      "topic": "商品规模与品类定位分化显著（小米 体量居首）",
+      "tag": "样本观察",
+      "tone": "info",
+      "evidence": "「安克」零售 742 款 / 电商 1,929 款（电商中位价 ¥176.5，覆盖 40 条标价）；「小米」零售 1,838 款 / 电商 1,170 款（电商公开目录暂未标价）。",
+      "conclusion": "建议结合各自核心 GPC 类目与公开标价区间，区分垂直单品深耕与全生态多品类扩张路径。",
+      "index": "02",
+      "sentence": "「安克」零售 742 款 / 电商 1,929 款（电商中位价 ¥176.5，覆盖 40 条标价）；「小米」零售 1,838 款 / 电商 1,170 款（电商公开目录暂未标价）。建议结合各自核心 GPC 类目与公开标价区间，区分垂直单品深耕与全生态多品类扩张路径。"
+    },
+    {
+      "topic": "基于上架日期追踪新品发布波次，「安克」近两年上新占比更高",
+      "tag": "样本观察",
+      "tone": "info",
+      "evidence": "「安克」有效上架日期 19/60 款（跨度 2024-06-17~2025-04-11，峰值 2025-03 上新 7 款）；「小米」有效上架日期 60/60 款（跨度 2015-10-31~2019-12-01，峰值 2018 上新 19 款）。",
+      "conclusion": "上架时间分布差异既反映产品迭代周期，也提示条码备案主体归属差异（大型生态企业新品常由关联生态链/子公司备案），应核对条码备案企业与集团的关系。",
+      "index": "03",
+      "sentence": "「安克」有效上架日期 19/60 款（跨度 2024-06-17~2025-04-11，峰值 2025-03 上新 7 款）；「小米」有效上架日期 60/60 款（跨度 2015-10-31~2019-12-01，峰值 2018 上新 19 款）。上架时间分布差异既反映产品迭代周期，也提示条码备案主体归属差异（大型生态企业新品常由关联生态链/子公司备案），应核对条码备案企业与集团的关系。"
+    },
+    {
+      "topic": "「安克」直营与出海多平台渠道沉淀更深",
+      "tag": "样本观察",
+      "tone": "info",
+      "evidence": "「安克」识别店铺 11 家（国内 7 / 海外 4，覆盖 1688、京东、天猫、直播店、速卖通，最早开店 2015-02-15）；「小米」识别店铺 1 家（国内 1 / 海外 0，覆盖 天猫，最早开店 -）。",
+      "conclusion": "多平台直营矩阵与长达数年的老店资历可显著降低单渠道获客波动，是品牌抗周期复购的重要底座。",
+      "index": "04",
+      "sentence": "「安克」识别店铺 11 家（国内 7 / 海外 4，覆盖 1688、京东、天猫、直播店、速卖通，最早开店 2015-02-15）；「小米」识别店铺 1 家（国内 1 / 海外 0，覆盖 天猫，最早开店 -）。多平台直营矩阵与长达数年的老店资历可显著降低单渠道获客波动，是品牌抗周期复购的重要底座。"
+    },
+    {
+      "topic": "知产底座高度分化：发明技术壁垒 vs 外观与品类防御并重",
+      "tag": "专利与品牌商标",
+      "tone": "info",
+      "evidence": "「安克」专利 3,509 件（发明占 37.0%、外观 754 件）、有效商标 641 件（近一年申请 97 件）；「小米」专利 9,436 件（发明占 93.8%、外观 219 件）、有效商标 16,333 件（近一年申请 383 件）。",
+      "conclusion": "建议围绕高专利密度品类评估技术溢价与专利 FTO 边界，同时核对多品牌商标尼斯分类全覆盖防线。",
+      "index": "05",
+      "sentence": "「安克」专利 3,509 件（发明占 37.0%、外观 754 件）、有效商标 641 件（近一年申请 97 件）；「小米」专利 9,436 件（发明占 93.8%、外观 219 件）、有效商标 16,333 件（近一年申请 383 件）。建议围绕高专利密度品类评估技术溢价与专利 FTO 边界，同时核对多品牌商标尼斯分类全覆盖防线。"
+    }
+  ],
+  "decision_evidence": [
+    {
+      "topic": "商品与渠道",
+      "evidence": "商品数量最多的是小米 (3,008)，店铺数量最多的是安克 (11店)",
+      "conclusion": "商品数量和店铺数量衡量不同维度，先按型号去重，再比较同一渠道在售率与近月动销",
+      "tag": "核查重点",
+      "tone": "info",
+      "sentence": "商品数量最多的是小米 (3,008)，店铺数量最多的是安克 (11店)。商品数量和店铺数量衡量不同维度，先按型号去重，再比较同一渠道在售率与近月动销。"
+    }
+  ]
+}

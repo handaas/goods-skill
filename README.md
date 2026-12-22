@@ -134,15 +134,28 @@ HANDAAS_STRATIFIED_PAGES=1 python3 goods-skill/scripts/collect_data.py \
 | 可编辑 Word 专报（`*.docx`） | 全场景（企业 / 品类 / 跨境 / 对标） | 独立 A4 报告封面（首页隐藏页眉页脚，采用场景插图）、中文字体使用微软雅黑，语言设为 `zh-CN`、核心 KPI、顶部「数据洞察」、多张 2x Retina 高清内嵌 ECharts 图表、价格带/品牌/SKU/渠道/知产对照表，以及文末两个附录（`附录一：口径与边界` + `附录二：指标口径与专业术语注释`） |
 | 结构化数据包（`data.json`） | 全场景 | 完整清洗后的结构化业务数据、`data_insights`、分页覆盖与 `quality_report` |
 
+### 快速查看示例交付物
+
+全部业务场景示例成品已整理在 [examples/README.md](examples/README.md)，点击下方链接可直接快速查看：
+
+| 示例场景 | 模式 | 快速查看 |
+| --- | --- | --- |
+| 安克 vs 小米 · 多企商品矩阵与护城河横向对标报告 | `compare` | [Word](examples/goods_compare_anker_xiaomi/竞争企业商品与知识产权比较报告_安克_vs_小米.docx) · [JSON](examples/goods_compare_anker_xiaomi/data.json) · [说明](examples/goods_compare_anker_xiaomi/README.md) |
+| 华为技术有限公司 商品大数据报告 | `enterprise` | [Word](examples/goods_huawei/企业商品矩阵分析专报_华为技术有限公司.docx) · [JSON](examples/goods_huawei/data.json) · [说明](examples/goods_huawei/README.md) |
+| 咖啡机 · 市场品类价格带与选品分析报告 | `market_category` | [Word](examples/goods_market_coffee/品类价格带与选品专报_咖啡机.docx) · [JSON](examples/goods_market_coffee/data.json) · [说明](examples/goods_market_coffee/README.md) |
+| power bank · 跨境海外选品与渠道格局分析报告 | `overseas_market` | [Word](examples/goods_overseas_powerbank/跨境海外选品与渠道格局专报_power_bank.docx) · [JSON](examples/goods_overseas_powerbank/data.json) · [说明](examples/goods_overseas_powerbank/README.md) |
+
 ## 目录结构与延伸阅读
 
 ```text
 goods-skill/
 ├── README.md                      # 安装、配置与使用指南
+├── PRODUCT_README.md              # 面向业务用户的产品介绍与场景说明
 ├── SKILL.md                       # 智能体使用契约、场景路由与写作规范
 ├── requirements.txt               # 本 Skill 独立运行依赖
 ├── agents/openai.yaml             # 智能体元数据定义
 ├── assets/config.example.json     # 脱敏示例配置
+├── examples/                      # 业务场景示例交付物与说明（见 examples/README.md）
 ├── references/
 │   ├── deliverable-spec.md        # 交付物规格说明
 │   └── mcp-tools-reference.md     # Goods MCP 实际工具参考
@@ -157,5 +170,7 @@ goods-skill/
 ```
 
 - [使用流程、意图路由与执行契约（SKILL.md）](SKILL.md)
+- [产品介绍与业务场景说明（PRODUCT_README.md）](PRODUCT_README.md)
+- [业务场景示例交付物总览（examples/README.md）](examples/README.md)
 - [交付物规格说明（`goods-skill`）](references/deliverable-spec.md)
 - [Goods MCP 实际工具参考](references/mcp-tools-reference.md)

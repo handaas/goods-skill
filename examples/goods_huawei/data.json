@@ -1,0 +1,2120 @@
+{
+  "report_type": "goods_analysis",
+  "title": "华为技术有限公司 商品大数据报告",
+  "banner": "商品大数据报告",
+  "subject": {
+    "enterprise": "华为技术有限公司",
+    "matchKeyword": "华为技术有限公司",
+    "keywordType": "name",
+    "match_raw": "华为技术有限公司",
+    "resolved": true,
+    "resolve_reason": "视为企业全称"
+  },
+  "abstract": "本报告以“华为技术有限公司”为分析对象，基于当前可用企业商品、品牌与渠道数据，呈现商品总量、渠道样本与证据边界。关键指标包括：企业零售商品数 23523、店铺/渠道数 2、品牌数量 1、核心品牌 HUAWEI、覆盖平台（样本） 2。报告仅对返回字段作结构化展示，不构成选品、竞品、渠道份额或经营结论；样本不等于全量。明细部分展示按分页范围获取的近期核心样本，具体覆盖条数与统计口径详见「口径与边界」。",
+  "summary": "本报告以“华为技术有限公司”为分析对象，基于当前可用企业商品、品牌与渠道数据，呈现商品总量、渠道样本与证据边界。关键指标包括：企业零售商品数 23523、店铺/渠道数 2、品牌数量 1、核心品牌 HUAWEI、覆盖平台（样本） 2。报告仅对返回字段作结构化展示，不构成选品、竞品、渠道份额或经营结论；样本不等于全量。明细部分展示按分页范围获取的近期核心样本，具体覆盖条数与统计口径详见「口径与边界」。",
+  "executive_summary": [
+    "【核心发现｜样本60条】样本识别 59/60 条有效上架日期，上新峰值落在「2026-09」（52 款）；建议对照各月上架数量和主要商品类别，并核实新品何时在不同平台销售。",
+    "【核心发现｜样本60条】覆盖 2 个电商平台，「TradeKey」占比约 50.0%；建议结合主力平台佣金、流量成本与客群特征布局多平台组合，防范单一渠道政策波动。",
+    "【提示参考｜多维核验】主体公开专利统计总量 135107 件；建议核对主要商品的相关专利权人和专利状态，并确认商品生产方。",
+    "【提示参考｜多维核验】主体商标总量 22819 件（当前有效 15629 件），当前页 SKU 样本 60 条、品牌 1 个；建议核对主要商品的相关专利权人和专利状态，并确认商品生产方。",
+    "【提示参考｜多维核验】具备自主知识产权底座支撑（有效商标 15629 件 / 专利 135107 件）；建议对照主力在售 SKU 核验对应外观/实用新型/发明专利有效期，防范同质化价格战。"
+  ],
+  "metrics": [
+    {
+      "label": "企业零售商品数",
+      "value": "23523",
+      "hint": "企业零售条码商品目录总数（电商目录另含 15209 条）"
+    },
+    {
+      "label": "店铺/渠道数",
+      "value": "2",
+      "hint": "上游渠道总数；当前样本以渠道明细行为准，样本不等于全量"
+    },
+    {
+      "label": "品牌数量",
+      "value": "1",
+      "hint": "涉及品牌总数"
+    },
+    {
+      "label": "核心品牌",
+      "value": "HUAWEI",
+      "hint": "商品数最多的品牌"
+    },
+    {
+      "label": "覆盖平台（样本）",
+      "value": "2",
+      "hint": "当前渠道样本中上游平台字段可识别的平台数；链接推断仅作待核实线索，不代表企业完整平台覆盖"
+    }
+  ],
+  "caliber": {
+    "match_target": "华为技术有限公司",
+    "match_type": "商品数据按企业名称匹配；商品明细、品牌与渠道通过当前可用工具查询",
+    "data_scope": "企业商品明细、品牌分析、渠道本次采集样本",
+    "products": [
+      "企业商品明细",
+      "商品品牌分析",
+      "商品渠道分析"
+    ],
+    "limit": "渠道为分页样本，不代表企业完整渠道；海外商品需网店 id。品牌结果缺少可核验主体绑定时仅保留为来源线索，不进入指标与肯定性洞察。当前公开数据源未覆盖历史价格与销售趋势维度，相关选择器仅作口径边界披露。不同产品返回的商品数、店铺数和平台数属于不同总体，不相互补齐或相除企业商品明细：上游 total=23523，按单页 10 条预计 2353 页，实际请求 6 页、取得 60 条，未纳入 23463 条；采集不完整，停止原因 max_pages。渠道明细：上游 total=2，按单页 50 条预计 1 页，实际请求 1 页、取得 2 条，未纳入 0 条；已完整采集，停止原因 total_exhausted；所有口径局限与样本边界已统一收口至本附录，结论严格基于已获取客观数据与标注置信度。"
+  },
+  "core_analysis": {
+    "sections": [
+      {
+        "key": "product_profile",
+        "title": "商品画像",
+        "kind": "kv",
+        "note": "企业电商商品画像概览"
+      },
+      {
+        "key": "brand_analysis",
+        "title": "品牌来源线索",
+        "kind": "bar",
+        "note": "企业名称字段与查询主体一致；仅表示品牌记录归属该主体，不代表市场份额、授权关系或渠道覆盖",
+        "chart": {
+          "name": "品牌名称",
+          "value": "商品数",
+          "orient": "v"
+        },
+        "columns": [
+          [
+            "品牌名称",
+            "品牌名称"
+          ],
+          [
+            "商品数",
+            "商品数"
+          ],
+          [
+            "主营产品",
+            "主营产品"
+          ]
+        ]
+      },
+      {
+        "key": "channel_analysis",
+        "title": "渠道分析",
+        "kind": "table",
+        "note": "上游海外渠道明细；上游总数 2，本次采集展示 2 条样本；平台已按链接域名交叉核对，待核实表示无法从域名确认；不代表企业完整渠道",
+        "columns": [
+          [
+            "店铺名称",
+            "店铺名称"
+          ],
+          [
+            "平台",
+            "平台"
+          ],
+          [
+            "链接推断平台",
+            "链接推断平台"
+          ],
+          [
+            "平台核验",
+            "平台核验"
+          ],
+          [
+            "开店时间",
+            "开店时间"
+          ],
+          [
+            "店铺链接",
+            "店铺链接"
+          ]
+        ]
+      },
+      {
+        "key": "search_records",
+        "title": "电商商品明细",
+        "kind": "table",
+        "note": "企业电商商品 23523 条，本次采集展示 60 条样本；上游未返回价格，价格列已隐藏",
+        "columns": [
+          [
+            "商品名称",
+            "商品名称"
+          ],
+          [
+            "来源",
+            "来源"
+          ]
+        ]
+      }
+    ],
+    "product_profile": {
+      "电商商品总数": "23523",
+      "电商目录商品总数": "15209",
+      "有效上架日期样本": "59/60 条（2026-09-30 ~ 2026-10-31）",
+      "样本来源": "零售条码商品"
+    },
+    "brand_analysis": [
+      {
+        "品牌名称": "HUAWEI",
+        "商品数": "60",
+        "主营产品": "计算机网络设备 / 网络接入点、计算机 / 个人计算机-便携式、计算机网络设备 / 防火墙"
+      }
+    ],
+    "brand_evidence_status": "verified_subject_relation",
+    "price_analysis": [],
+    "channel_analysis": [
+      {
+        "店铺名称": "Huawei Technologies Co., Ltd",
+        "平台": "TradeKey",
+        "开店时间": "-",
+        "店铺链接": "https://www1.tradekey.com/company/Huawei-Technologies-Co-Ltd-7144344.html",
+        "在售关键词数": "-",
+        "链接推断平台": "TradeKey",
+        "平台核验": "一致"
+      },
+      {
+        "店铺名称": "华为技术有限公司",
+        "平台": "中国制造网（Made-in-China）",
+        "开店时间": "-",
+        "店铺链接": "https://cn.made-in-china.com/showroom/yugan2015-companyinfo.html",
+        "在售关键词数": "-",
+        "链接推断平台": "中国制造网（Made-in-China）",
+        "平台核验": "一致"
+      }
+    ],
+    "sales_trend": [],
+    "search_records": [
+      {
+        "商品名称": "AirEngine5773E-22P,11be室内,2+2,智能天线,USB,蓝牙,PoEOUT",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机网络设备 / 网络接入点",
+        "价格": "-",
+        "上架日期": "-",
+        "商品条码": "06901443492329",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "希腊VDF定制HG8010Hv7",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机网络设备 / 网络接入点",
+        "价格": "-",
+        "上架日期": "2026-10-31",
+        "商品条码": "06901443492152",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "AirEngine6776-58TI-K11be室内,2+4+2,智能天线,USB,IoT,蓝牙",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机网络设备 / 网络接入点",
+        "价格": "-",
+        "上架日期": "2026-10-31",
+        "商品条码": "06901443492343",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "AirEngine6776I-X6ETH-K,11be室外,2+2+4三频,外置天线,USB,蓝牙",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机网络设备 / 网络接入点",
+        "价格": "-",
+        "上架日期": "2026-10-31",
+        "商品条码": "06901443492336",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "笔记本电脑,华为擎云L420z",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机 / 个人计算机-便携式",
+        "价格": "-",
+        "上架日期": "2026-10-31",
+        "商品条码": "06901443492350",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "笔记本电脑,华为擎云L540z",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机 / 个人计算机-便携式",
+        "价格": "-",
+        "上架日期": "2026-10-31",
+        "商品条码": "06901443492381",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "笔记本电脑,华为擎云L540z",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机 / 个人计算机-便携式",
+        "价格": "-",
+        "上架日期": "2026-10-31",
+        "商品条码": "06901443492374",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "笔记本电脑,华为擎云L420z",
+        "品牌": "HUAWEI",
+        "品类/GPC": "-",
+        "价格": "-",
+        "上架日期": "2026-10-31",
+        "商品条码": "06901443492367",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "AirEngine6776I-X6TH",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机网络设备 / 网络接入点",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "06901443486557",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "Eudemon1000E-M3A-DP",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机网络设备 / 防火墙",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "06901443487813",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "装配组件-Eudemon1000E-M5A交流主机",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机网络设备 / 防火墙",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "06901443491452",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "Eudemon1000E-W05-DP",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机网络设备 / 防火墙",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "00886598358842",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "LogAuditor1520F-华为日志审计系统-LogAuditor1520F交流典配服务器",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机 / 服务器",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "00886598360906",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "HSEP-05-AC-HiSecEndpoint交流典配服务器",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机 / 服务器",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "06901443491599",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "AirEngine5762C-10SW-v2(11ax室内型,2+2双频,智能天线,典雅白)",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机网络设备 / 网络接入点",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "00886598358125",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "USG6505G-D",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机网络设备 / 防火墙",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "00886598358675",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "HSEP-05-AC-HiSecEndpoint交流典配服务器",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机 / 服务器",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "00886598360784",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "Eudemon1000E-S1A-DP",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机网络设备 / 防火墙",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "00886598358910",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "HiSecNDR-O-AC01-HiSecNDR交流典配服务器",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机 / 服务器",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "06901443488131",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "AirEngine5773-23W(11be室内型,2+2双频,智能天线,USB)",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机网络设备 / 网络接入点",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "06901443486885",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "SCM-TS-AC-06-SecoManager交流典配服务器",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机 / 服务器",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "00886598360814",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "USG6550G-D",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机网络设备 / 防火墙",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "06901443487615",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "SCM-TS-AC-G-SecoManager交流典配服务器",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机 / 服务器",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "06901443491674",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "AirEngine5773-21(11be室内型,2+2双频,智能天线,USB,蓝牙)",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机网络设备 / 网络接入点",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "06901443486670",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "AirEngine5773H-23WH(11be室内型,2+2双频,智能天线,USB)",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机网络设备 / 网络接入点",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "00886598358187",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "Eudemon1000E-W05-DP5G(HTM)",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机网络设备 / 防火墙",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "00886598358873",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "USG6550G-DP(HTM)",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机网络设备 / 防火墙",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "06901443487677",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "HSEP-04-AC-HiSecEndpoint交流典配服务器",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机 / 服务器",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "06901443491575",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "AirEngine6776-57T",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机网络设备 / 网络接入点",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "06901443486519",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "AirEngine5773H-21(11be室内型,2+2双频,智能天线,USB,蓝牙)",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机网络设备 / 网络接入点",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "06901443486687",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "LogAuditor1580F-华为日志审计系统-LogAuditor1580F交流典配服务器",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机 / 服务器",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "00886598360920",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "AirEngine5762C-10SW-v2(11ax室内型,2+2双频,智能天线,典雅白)",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机网络设备 / 网络接入点",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "06901443485703",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "AirEngine6776-X6ETH",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机网络设备 / 网络接入点",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "06901443486540",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "UMA1520F-华为统一运维审计-UMA1520F交流典配服务器",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机 / 服务器",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "00886598360883",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "AirEngine6776-57T",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机网络设备 / 网络接入点",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "00886598358279",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "FH6000-TS-AC-FireHunter6000交流典配服务器1",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机 / 服务器",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "00886598360722",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "eKitEngineAR280-4T2N",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机网络设备 / 网关",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "06901443485659",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "SCM-TS-AC-07-SecoManager交流典配服务器",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机 / 服务器",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "06901443491636",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "AirEngine5773H-23WS(11be室内型,2+2双频,智能天线,USB)",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机网络设备 / 网络接入点",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "06901443485932",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "SCM-TS-AC-08-SecoManager交流典配服务器",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机 / 服务器",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "00886598360838",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "DAS1580F-华为数据库审计系统-DAS1580F交流典配服务器",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机 / 服务器",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "00886598360951",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "Eudemon1000E-W05-DP(HTM)",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机网络设备 / 防火墙",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "06901443487769",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "AirEngine6776-X6TH-T(11be室内型,2+2+4三频,智能天线,USB,蓝牙)",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机网络设备 / 网络接入点",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "06901443486908",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "SCM-TS-AC-E-SecoManager交流典配服务器",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机 / 服务器",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "06901443491650",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "Eudemon1000E-W05-D5G(HTM)",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机网络设备 / 防火墙",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "00886598358835",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "OptiXstarP805L",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机网络设备 / 网络接入点",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "06901443489862",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "DAS1580F-华为数据库审计系统-DAS1580F交流典配服务器",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机 / 服务器",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "06901443491766",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "FireHunter-D-AC01-FireHunter6000交流典配服务器",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机 / 服务器",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "06901443488100",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "AirEngine5762C-17W-v2(11ax室内型,2+2双频,智能天线),PPWR",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机网络设备 / 网络接入点",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "00886598358170",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "Eudemon1000E-W05-D(HTM)",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机网络设备 / 防火墙",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "06901443487721",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "HSEP-C-AC-HiSecEndpoint交流典配服务器",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机 / 服务器",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "00886598360753",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "USG6550G-DP",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机网络设备 / 防火墙",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "00886598358750",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "Eudemon1000E-W05-DP5G(HTM)",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机网络设备 / 防火墙",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "06901443487783",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "AirEngine5762C-10SW-v2(11ax室内型,2+2双频,智能天线,大溪地灰)",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机网络设备 / 网络接入点",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "00886598358149",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "Eudemon1000E-W05-D5G(HTM)",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机网络设备 / 防火墙",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "06901443487745",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "HSEP-C-AC-HiSecEndpoint交流典配服务器",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机 / 服务器",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "06901443491568",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "SCM-TS-AC-08-SecoManager交流典配服务器",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机 / 服务器",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "06901443491643",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "Eudemon1000E-W05-D(HTM)",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机网络设备 / 防火墙",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "00886598358811",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "笔记本电脑,华为擎云L420z",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机 / 个人计算机-便携式",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "06901443491773",
+        "来源": "零售条码商品"
+      },
+      {
+        "商品名称": "HSEP-E-AC-HiSecEndpoint交流典配服务器",
+        "品牌": "HUAWEI",
+        "品类/GPC": "计算机 / 服务器",
+        "价格": "-",
+        "上架日期": "2026-09-30",
+        "商品条码": "06901443491605",
+        "来源": "零售条码商品"
+      }
+    ],
+    "source_status": {
+      "search": "not_requested",
+      "enterprise_products": "success",
+      "brand": "success",
+      "channel": "success",
+      "price": "not_requested",
+      "trend": "not_requested"
+    },
+    "goods_catalog": {
+      "mode": "enterprise",
+      "subject_name": "华为技术有限公司",
+      "generated_at": "2026-12-09T00:49:25+08:00",
+      "dry_run": false,
+      "brand_evidence_status": "verified_subject_relation",
+      "kpis": [
+        {
+          "label": "标称商品总量",
+          "value": "23523",
+          "hint": "当前响应商品目录标称总数"
+        },
+        {
+          "label": "纳入分析SKU样本",
+          "value": "60 条",
+          "hint": "含有效上架日期 59 条｜有效标价 0 条"
+        },
+        {
+          "label": "品牌识别数",
+          "value": "1 个",
+          "hint": "已核验商品品牌归属"
+        },
+        {
+          "label": "覆盖店铺渠道数",
+          "value": "2 家",
+          "hint": "涉及平台 2 个"
+        },
+        {
+          "label": "上新峰值波次",
+          "value": "2026-09 (52款)",
+          "hint": "样本上架跨度 2026-09-30 ~ 2026-10-31"
+        }
+      ],
+      "profile_kv": [
+        {
+          "label": "电商商品总数",
+          "value": "23523"
+        },
+        {
+          "label": "电商目录商品总数",
+          "value": "15209"
+        },
+        {
+          "label": "有效上架日期样本",
+          "value": "59/60 条（2026-09-30 ~ 2026-10-31）"
+        },
+        {
+          "label": "样本来源",
+          "value": "零售条码商品"
+        }
+      ],
+      "brands": [
+        {
+          "brand": "HUAWEI",
+          "count": 60,
+          "count_display": "60",
+          "share_pct": "100.0%",
+          "enterprise": "-",
+          "main_products": "计算机网络设备 / 网络接入点、计算机 / 个人计算机-便携式、计算机网络设备 / 防火墙"
+        }
+      ],
+      "channels": [
+        {
+          "shop_name": "Huawei Technologies Co., Ltd",
+          "platform": "TradeKey",
+          "open_time": "-",
+          "url": "https://www1.tradekey.com/company/Huawei-Technologies-Co-Ltd-7144344.html",
+          "keywords_count": "-"
+        },
+        {
+          "shop_name": "华为技术有限公司",
+          "platform": "中国制造网（Made-in-China）",
+          "open_time": "-",
+          "url": "https://cn.made-in-china.com/showroom/yugan2015-companyinfo.html",
+          "keywords_count": "-"
+        }
+      ],
+      "skus": [
+        {
+          "name": "AirEngine5773E-22P,11be室内,2+2,智能天线,USB,蓝牙,PoEOUT",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机网络设备 / 网络接入点",
+          "listed_date": "-",
+          "barcode": "06901443492329",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "希腊VDF定制HG8010Hv7",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机网络设备 / 网络接入点",
+          "listed_date": "2026-10-31",
+          "barcode": "06901443492152",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "AirEngine6776-58TI-K11be室内,2+4+2,智能天线,USB,IoT,蓝牙",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机网络设备 / 网络接入点",
+          "listed_date": "2026-10-31",
+          "barcode": "06901443492343",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "AirEngine6776I-X6ETH-K,11be室外,2+2+4三频,外置天线,USB,蓝牙",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机网络设备 / 网络接入点",
+          "listed_date": "2026-10-31",
+          "barcode": "06901443492336",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "笔记本电脑,华为擎云L420z",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机 / 个人计算机-便携式",
+          "listed_date": "2026-10-31",
+          "barcode": "06901443492350",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "笔记本电脑,华为擎云L540z",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机 / 个人计算机-便携式",
+          "listed_date": "2026-10-31",
+          "barcode": "06901443492381",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "笔记本电脑,华为擎云L540z",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机 / 个人计算机-便携式",
+          "listed_date": "2026-10-31",
+          "barcode": "06901443492374",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "笔记本电脑,华为擎云L420z",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "-",
+          "listed_date": "2026-10-31",
+          "barcode": "06901443492367",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "AirEngine6776I-X6TH",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机网络设备 / 网络接入点",
+          "listed_date": "2026-09-30",
+          "barcode": "06901443486557",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "Eudemon1000E-M3A-DP",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机网络设备 / 防火墙",
+          "listed_date": "2026-09-30",
+          "barcode": "06901443487813",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "装配组件-Eudemon1000E-M5A交流主机",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机网络设备 / 防火墙",
+          "listed_date": "2026-09-30",
+          "barcode": "06901443491452",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "Eudemon1000E-W05-DP",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机网络设备 / 防火墙",
+          "listed_date": "2026-09-30",
+          "barcode": "00886598358842",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "LogAuditor1520F-华为日志审计系统-LogAuditor1520F交流典配服务器",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机 / 服务器",
+          "listed_date": "2026-09-30",
+          "barcode": "00886598360906",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "HSEP-05-AC-HiSecEndpoint交流典配服务器",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机 / 服务器",
+          "listed_date": "2026-09-30",
+          "barcode": "06901443491599",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "AirEngine5762C-10SW-v2(11ax室内型,2+2双频,智能天线,典雅白)",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机网络设备 / 网络接入点",
+          "listed_date": "2026-09-30",
+          "barcode": "00886598358125",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "USG6505G-D",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机网络设备 / 防火墙",
+          "listed_date": "2026-09-30",
+          "barcode": "00886598358675",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "HSEP-05-AC-HiSecEndpoint交流典配服务器",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机 / 服务器",
+          "listed_date": "2026-09-30",
+          "barcode": "00886598360784",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "Eudemon1000E-S1A-DP",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机网络设备 / 防火墙",
+          "listed_date": "2026-09-30",
+          "barcode": "00886598358910",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "HiSecNDR-O-AC01-HiSecNDR交流典配服务器",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机 / 服务器",
+          "listed_date": "2026-09-30",
+          "barcode": "06901443488131",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "AirEngine5773-23W(11be室内型,2+2双频,智能天线,USB)",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机网络设备 / 网络接入点",
+          "listed_date": "2026-09-30",
+          "barcode": "06901443486885",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "SCM-TS-AC-06-SecoManager交流典配服务器",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机 / 服务器",
+          "listed_date": "2026-09-30",
+          "barcode": "00886598360814",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "USG6550G-D",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机网络设备 / 防火墙",
+          "listed_date": "2026-09-30",
+          "barcode": "06901443487615",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "SCM-TS-AC-G-SecoManager交流典配服务器",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机 / 服务器",
+          "listed_date": "2026-09-30",
+          "barcode": "06901443491674",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "AirEngine5773-21(11be室内型,2+2双频,智能天线,USB,蓝牙)",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机网络设备 / 网络接入点",
+          "listed_date": "2026-09-30",
+          "barcode": "06901443486670",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "AirEngine5773H-23WH(11be室内型,2+2双频,智能天线,USB)",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机网络设备 / 网络接入点",
+          "listed_date": "2026-09-30",
+          "barcode": "00886598358187",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "Eudemon1000E-W05-DP5G(HTM)",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机网络设备 / 防火墙",
+          "listed_date": "2026-09-30",
+          "barcode": "00886598358873",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "USG6550G-DP(HTM)",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机网络设备 / 防火墙",
+          "listed_date": "2026-09-30",
+          "barcode": "06901443487677",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "HSEP-04-AC-HiSecEndpoint交流典配服务器",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机 / 服务器",
+          "listed_date": "2026-09-30",
+          "barcode": "06901443491575",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "AirEngine6776-57T",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机网络设备 / 网络接入点",
+          "listed_date": "2026-09-30",
+          "barcode": "06901443486519",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "AirEngine5773H-21(11be室内型,2+2双频,智能天线,USB,蓝牙)",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机网络设备 / 网络接入点",
+          "listed_date": "2026-09-30",
+          "barcode": "06901443486687",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "LogAuditor1580F-华为日志审计系统-LogAuditor1580F交流典配服务器",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机 / 服务器",
+          "listed_date": "2026-09-30",
+          "barcode": "00886598360920",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "AirEngine5762C-10SW-v2(11ax室内型,2+2双频,智能天线,典雅白)",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机网络设备 / 网络接入点",
+          "listed_date": "2026-09-30",
+          "barcode": "06901443485703",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "AirEngine6776-X6ETH",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机网络设备 / 网络接入点",
+          "listed_date": "2026-09-30",
+          "barcode": "06901443486540",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "UMA1520F-华为统一运维审计-UMA1520F交流典配服务器",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机 / 服务器",
+          "listed_date": "2026-09-30",
+          "barcode": "00886598360883",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "AirEngine6776-57T",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机网络设备 / 网络接入点",
+          "listed_date": "2026-09-30",
+          "barcode": "00886598358279",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "FH6000-TS-AC-FireHunter6000交流典配服务器1",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机 / 服务器",
+          "listed_date": "2026-09-30",
+          "barcode": "00886598360722",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "eKitEngineAR280-4T2N",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机网络设备 / 网关",
+          "listed_date": "2026-09-30",
+          "barcode": "06901443485659",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "SCM-TS-AC-07-SecoManager交流典配服务器",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机 / 服务器",
+          "listed_date": "2026-09-30",
+          "barcode": "06901443491636",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "AirEngine5773H-23WS(11be室内型,2+2双频,智能天线,USB)",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机网络设备 / 网络接入点",
+          "listed_date": "2026-09-30",
+          "barcode": "06901443485932",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "SCM-TS-AC-08-SecoManager交流典配服务器",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机 / 服务器",
+          "listed_date": "2026-09-30",
+          "barcode": "00886598360838",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "DAS1580F-华为数据库审计系统-DAS1580F交流典配服务器",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机 / 服务器",
+          "listed_date": "2026-09-30",
+          "barcode": "00886598360951",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "Eudemon1000E-W05-DP(HTM)",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机网络设备 / 防火墙",
+          "listed_date": "2026-09-30",
+          "barcode": "06901443487769",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "AirEngine6776-X6TH-T(11be室内型,2+2+4三频,智能天线,USB,蓝牙)",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机网络设备 / 网络接入点",
+          "listed_date": "2026-09-30",
+          "barcode": "06901443486908",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "SCM-TS-AC-E-SecoManager交流典配服务器",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机 / 服务器",
+          "listed_date": "2026-09-30",
+          "barcode": "06901443491650",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "Eudemon1000E-W05-D5G(HTM)",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机网络设备 / 防火墙",
+          "listed_date": "2026-09-30",
+          "barcode": "00886598358835",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "OptiXstarP805L",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机网络设备 / 网络接入点",
+          "listed_date": "2026-09-30",
+          "barcode": "06901443489862",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "DAS1580F-华为数据库审计系统-DAS1580F交流典配服务器",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机 / 服务器",
+          "listed_date": "2026-09-30",
+          "barcode": "06901443491766",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "FireHunter-D-AC01-FireHunter6000交流典配服务器",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机 / 服务器",
+          "listed_date": "2026-09-30",
+          "barcode": "06901443488100",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "AirEngine5762C-17W-v2(11ax室内型,2+2双频,智能天线),PPWR",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机网络设备 / 网络接入点",
+          "listed_date": "2026-09-30",
+          "barcode": "00886598358170",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "Eudemon1000E-W05-D(HTM)",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机网络设备 / 防火墙",
+          "listed_date": "2026-09-30",
+          "barcode": "06901443487721",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "HSEP-C-AC-HiSecEndpoint交流典配服务器",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机 / 服务器",
+          "listed_date": "2026-09-30",
+          "barcode": "00886598360753",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "USG6550G-DP",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机网络设备 / 防火墙",
+          "listed_date": "2026-09-30",
+          "barcode": "00886598358750",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "Eudemon1000E-W05-DP5G(HTM)",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机网络设备 / 防火墙",
+          "listed_date": "2026-09-30",
+          "barcode": "06901443487783",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "AirEngine5762C-10SW-v2(11ax室内型,2+2双频,智能天线,大溪地灰)",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机网络设备 / 网络接入点",
+          "listed_date": "2026-09-30",
+          "barcode": "00886598358149",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "Eudemon1000E-W05-D5G(HTM)",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机网络设备 / 防火墙",
+          "listed_date": "2026-09-30",
+          "barcode": "06901443487745",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "HSEP-C-AC-HiSecEndpoint交流典配服务器",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机 / 服务器",
+          "listed_date": "2026-09-30",
+          "barcode": "06901443491568",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "SCM-TS-AC-08-SecoManager交流典配服务器",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机 / 服务器",
+          "listed_date": "2026-09-30",
+          "barcode": "06901443491643",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "Eudemon1000E-W05-D(HTM)",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机网络设备 / 防火墙",
+          "listed_date": "2026-09-30",
+          "barcode": "00886598358811",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "笔记本电脑,华为擎云L420z",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机 / 个人计算机-便携式",
+          "listed_date": "2026-09-30",
+          "barcode": "06901443491773",
+          "spec_or_shop": "HUAWEI"
+        },
+        {
+          "name": "HSEP-E-AC-HiSecEndpoint交流典配服务器",
+          "brand": "HUAWEI",
+          "enterprise": "-",
+          "price_display": "-",
+          "price_num": null,
+          "source": "零售条码商品",
+          "gpc_category": "计算机 / 服务器",
+          "listed_date": "2026-09-30",
+          "barcode": "06901443491605",
+          "spec_or_shop": "HUAWEI"
+        }
+      ],
+      "price_quartiles": {},
+      "price_bands": [],
+      "launch_cadence": {
+        "dated_count": 59,
+        "total_count": 60,
+        "coverage_pct": 98.3,
+        "earliest_date": "2026-09-30",
+        "latest_date": "2026-10-31",
+        "peak_period": "2026-09",
+        "peak_count": 52,
+        "granularity": "month",
+        "series": [
+          {
+            "period": "2026-09",
+            "count": 52
+          },
+          {
+            "period": "2026-10",
+            "count": 7
+          }
+        ],
+        "monthly_series": [
+          {
+            "period": "2026-09",
+            "count": 52
+          },
+          {
+            "period": "2026-10",
+            "count": 7
+          }
+        ],
+        "yearly_series": [
+          {
+            "period": "2026",
+            "count": 59
+          }
+        ]
+      },
+      "platform_dist": [
+        {
+          "platform": "TradeKey",
+          "count": 1,
+          "share_pct": "50.0%"
+        },
+        {
+          "platform": "中国制造网（Made-in-China）",
+          "count": 1,
+          "share_pct": "50.0%"
+        }
+      ],
+      "category_dist": [
+        {
+          "category": "计算机 / 服务器",
+          "count": 20
+        },
+        {
+          "category": "计算机网络设备 / 网络接入点",
+          "count": 19
+        },
+        {
+          "category": "计算机网络设备 / 防火墙",
+          "count": 15
+        },
+        {
+          "category": "计算机 / 个人计算机-便携式",
+          "count": 4
+        },
+        {
+          "category": "计算机网络设备 / 网关",
+          "count": 1
+        }
+      ],
+      "source_dist": [
+        {
+          "source": "零售条码商品",
+          "count": 60
+        }
+      ],
+      "metrics": [
+        {
+          "label": "企业零售商品数",
+          "value": "23523",
+          "hint": "企业零售条码商品目录总数（电商目录另含 15209 条）"
+        },
+        {
+          "label": "店铺/渠道数",
+          "value": "2",
+          "hint": "上游渠道总数；当前样本以渠道明细行为准，样本不等于全量"
+        },
+        {
+          "label": "品牌数量",
+          "value": "1",
+          "hint": "涉及品牌总数"
+        },
+        {
+          "label": "核心品牌",
+          "value": "HUAWEI",
+          "hint": "商品数最多的品牌"
+        },
+        {
+          "label": "覆盖平台（样本）",
+          "value": "2",
+          "hint": "当前渠道样本中上游平台字段可识别的平台数；链接推断仅作待核实线索，不代表企业完整平台覆盖"
+        }
+      ],
+      "insights": [
+        {
+          "feature": "企业商品规模",
+          "evidence": "企业商品明细总数 23523 条。",
+          "interpretation": "该值是企业商品明细产品的总量，不等同于在售 SKU、可售库存或渠道销量。"
+        },
+        {
+          "feature": "渠道布局（样本）",
+          "evidence": "当前样本 2 家（上游总数 2 家），样本平台 2 个：TradeKey、中国制造网（Made-in-China）。",
+          "interpretation": "渠道样本只用于核验线索；上游总数与样本平台数不能推出平台份额或集中度，单一平台也不自动构成风险。"
+        },
+        {
+          "feature": "商品样本来源",
+          "evidence": "当前商品样本 60 条，来源 1 个：零售条码商品 60 条。",
+          "interpretation": "来源只描述本次样本的采集入口；样本数量和来源数不能说明数据完整性或多渠道铺货。"
+        }
+      ],
+      "disclosures": []
+    },
+    "goods_forensics": {
+      "mode": "enterprise",
+      "deep_probe_enabled": true,
+      "price_quartiles": {},
+      "price_tiers": [],
+      "findings": [
+        {
+          "layer": "品牌矩阵",
+          "title": "已核验关联品牌 1 个（主力：HUAWEI）",
+          "risk_level": "提示参考",
+          "evidence": "品牌列表覆盖 1 项主体关系记录。",
+          "action": "结合各品牌 SKU 数量与定价区间核验是否存在多品牌差异化占位。"
+        },
+        {
+          "layer": "平台与渠道分布",
+          "title": "覆盖 2 个电商平台，「TradeKey」占比约 50.0%",
+          "risk_level": "核心发现",
+          "evidence": "汇总渠道店铺/网店 2 家，平台结构：TradeKey(1家/50.0%)、中国制造网（Made-in-China）(1家/50.0%)。",
+          "action": "结合主力平台佣金、流量成本与客群特征布局多平台组合，防范单一渠道政策波动。"
+        },
+        {
+          "layer": "SKU上新节奏",
+          "title": "样本识别 59/60 条有效上架日期，上新峰值落在「2026-09」（52 款）",
+          "risk_level": "核心发现",
+          "evidence": "上架时间跨度 2026-09-30 至 2026-10-31，有效日期覆盖率约 98.3%；波峰期「2026-09」集中上新 52 款。",
+          "action": "对照各月上架数量和主要商品类别，并核实新品何时在不同平台销售。"
+        },
+        {
+          "layer": "细分品类结构",
+          "title": "识别 5 个细分商品类目，主力归属「计算机 / 服务器」（20 条）",
+          "risk_level": "提示参考",
+          "evidence": "细分分布：计算机 / 服务器(20条)、计算机网络设备 / 网络接入点(19条)、计算机网络设备 / 防火墙(15条)、计算机 / 个人计算机-便携式(4条)",
+          "action": "按细分类目拆分选品与竞争对标方案，核对各细分品类的标准认证与生命周期特征。"
+        },
+        {
+          "layer": "知识产权情况",
+          "title": "具备自主知识产权底座支撑（有效商标 15629 件 / 专利 135107 件）",
+          "risk_level": "提示参考",
+          "evidence": "结合公开商标与专利储备核查，确认具备自主品牌与技术保护支撑。",
+          "action": "对照主力在售 SKU 核验对应外观/实用新型/发明专利有效期，防范同质化价格战。"
+        }
+      ],
+      "cross_verifications": [
+        {
+          "核验维度": "在售商品、品牌及商标对照",
+          "来源": "商标与专利专项数据",
+          "核查结果": "主体商标总量 22819 件（当前有效 15629 件），当前页 SKU 样本 60 条、品牌 1 个",
+          "关注级别": "提示参考"
+        },
+        {
+          "核验维度": "商品与专利权属核查",
+          "来源": "商标与专利专项数据",
+          "核查结果": "主体公开专利统计总量 135107 件",
+          "关注级别": "提示参考"
+        }
+      ],
+      "summary_kpis": [
+        {
+          "label": "有效标价/SKU样本",
+          "value": "0/60 条",
+          "hint": "清洗后具备有效正数标价的 SKU 占比"
+        },
+        {
+          "label": "主力价格带",
+          "value": "-",
+          "hint": "无有效标价样本"
+        },
+        {
+          "label": "核心研判信号",
+          "value": "5 项",
+          "hint": "覆盖价格四分位、品牌格局与渠道分布"
+        }
+      ],
+      "synthesized_conclusions": [
+        {
+          "severity": "核心发现",
+          "confidence": "中置信(样本60条)",
+          "score": 49.3,
+          "layer": "SKU上新节奏",
+          "headline": "样本识别 59/60 条有效上架日期，上新峰值落在「2026-09」（52 款）",
+          "evidence": "上架时间跨度 2026-09-30 至 2026-10-31，有效日期覆盖率约 98.3%；波峰期「2026-09」集中上新 52 款",
+          "action": "建议对照各月上架数量和主要商品类别，并核实新品何时在不同平台销售。",
+          "summary_line": "【核心发现｜中置信(样本60条)】样本识别 59/60 条有效上架日期，上新峰值落在「2026-09」（52 款）；建议对照各月上架数量和主要商品类别，并核实新品何时在不同平台销售。",
+          "rank": 1
+        },
+        {
+          "severity": "核心发现",
+          "confidence": "中置信(样本60条)",
+          "score": 49.3,
+          "layer": "平台与渠道分布",
+          "headline": "覆盖 2 个电商平台，「TradeKey」占比约 50.0%",
+          "evidence": "汇总渠道店铺/网店 2 家，平台结构：TradeKey(1家/50.0%)、中国制造网（Made-in-China）(1家/50.0%)",
+          "action": "建议结合主力平台佣金、流量成本与客群特征布局多平台组合，防范单一渠道政策波动。",
+          "summary_line": "【核心发现｜中置信(样本60条)】覆盖 2 个电商平台，「TradeKey」占比约 50.0%；建议结合主力平台佣金、流量成本与客群特征布局多平台组合，防范单一渠道政策波动。",
+          "rank": 2
+        },
+        {
+          "severity": "提示参考",
+          "confidence": "高置信(多维核验)",
+          "score": 42.0,
+          "layer": "商品与专利权属核查",
+          "headline": "主体公开专利统计总量 135107 件",
+          "evidence": "来源：商标与专利专项数据",
+          "action": "建议核对主要商品的相关专利权人和专利状态，并确认商品生产方。",
+          "summary_line": "【提示参考｜高置信(多维核验)】主体公开专利统计总量 135107 件；建议核对主要商品的相关专利权人和专利状态，并确认商品生产方。",
+          "rank": 3
+        },
+        {
+          "severity": "提示参考",
+          "confidence": "高置信(多维核验)",
+          "score": 42.0,
+          "layer": "在售商品、品牌及商标对照",
+          "headline": "主体商标总量 22819 件（当前有效 15629 件），当前页 SKU 样本 60 条、品牌 1 个",
+          "evidence": "来源：商标与专利专项数据",
+          "action": "建议核对主要商品的相关专利权人和专利状态，并确认商品生产方。",
+          "summary_line": "【提示参考｜高置信(多维核验)】主体商标总量 22819 件（当前有效 15629 件），当前页 SKU 样本 60 条、品牌 1 个；建议核对主要商品的相关专利权人和专利状态，并确认商品生产方。",
+          "rank": 4
+        },
+        {
+          "severity": "提示参考",
+          "confidence": "高置信(多维核验)",
+          "score": 42.0,
+          "layer": "知识产权情况",
+          "headline": "具备自主知识产权底座支撑（有效商标 15629 件 / 专利 135107 件）",
+          "evidence": "结合公开商标与专利储备核查，确认具备自主品牌与技术保护支撑",
+          "action": "建议对照主力在售 SKU 核验对应外观/实用新型/发明专利有效期，防范同质化价格战。",
+          "summary_line": "【提示参考｜高置信(多维核验)】具备自主知识产权底座支撑（有效商标 15629 件 / 专利 135107 件）；建议对照主力在售 SKU 核验对应外观/实用新型/发明专利有效期，防范同质化价格战。",
+          "rank": 5
+        },
+        {
+          "severity": "提示参考",
+          "confidence": "中置信(样本60条)",
+          "score": 35.7,
+          "layer": "品牌矩阵",
+          "headline": "已核验关联品牌 1 个（主力：HUAWEI）",
+          "evidence": "品牌列表覆盖 1 项主体关系记录",
+          "action": "建议结合各品牌 SKU 数量与定价区间核验是否存在多品牌差异化占位。",
+          "summary_line": "【提示参考｜中置信(样本60条)】已核验关联品牌 1 个（主力：HUAWEI）；建议结合各品牌 SKU 数量与定价区间核验是否存在多品牌差异化占位。",
+          "rank": 6
+        }
+      ]
+    }
+  },
+  "representative_records": [
+    {
+      "商品名称": "AirEngine5773E-22P,11be室内,2+2,智能天线,USB,蓝牙,PoEOUT",
+      "来源": "零售条码商品"
+    },
+    {
+      "商品名称": "希腊VDF定制HG8010Hv7",
+      "来源": "零售条码商品"
+    },
+    {
+      "商品名称": "AirEngine6776-58TI-K11be室内,2+4+2,智能天线,USB,IoT,蓝牙",
+      "来源": "零售条码商品"
+    },
+    {
+      "商品名称": "AirEngine6776I-X6ETH-K,11be室外,2+2+4三频,外置天线,USB,蓝牙",
+      "来源": "零售条码商品"
+    },
+    {
+      "商品名称": "笔记本电脑,华为擎云L420z",
+      "来源": "零售条码商品"
+    },
+    {
+      "商品名称": "笔记本电脑,华为擎云L540z",
+      "来源": "零售条码商品"
+    },
+    {
+      "商品名称": "笔记本电脑,华为擎云L540z",
+      "来源": "零售条码商品"
+    },
+    {
+      "商品名称": "笔记本电脑,华为擎云L420z",
+      "来源": "零售条码商品"
+    },
+    {
+      "商品名称": "AirEngine6776I-X6TH",
+      "来源": "零售条码商品"
+    },
+    {
+      "商品名称": "Eudemon1000E-M3A-DP",
+      "来源": "零售条码商品"
+    },
+    {
+      "商品名称": "装配组件-Eudemon1000E-M5A交流主机",
+      "来源": "零售条码商品"
+    },
+    {
+      "商品名称": "Eudemon1000E-W05-DP",
+      "来源": "零售条码商品"
+    },
+    {
+      "商品名称": "LogAuditor1520F-华为日志审计系统-LogAuditor1520F交流典配服务器",
+      "来源": "零售条码商品"
+    },
+    {
+      "商品名称": "HSEP-05-AC-HiSecEndpoint交流典配服务器",
+      "来源": "零售条码商品"
+    },
+    {
+      "商品名称": "AirEngine5762C-10SW-v2(11ax室内型,2+2双频,智能天线,典雅白)",
+      "来源": "零售条码商品"
+    },
+    {
+      "商品名称": "USG6505G-D",
+      "来源": "零售条码商品"
+    },
+    {
+      "商品名称": "HSEP-05-AC-HiSecEndpoint交流典配服务器",
+      "来源": "零售条码商品"
+    },
+    {
+      "商品名称": "Eudemon1000E-S1A-DP",
+      "来源": "零售条码商品"
+    },
+    {
+      "商品名称": "HiSecNDR-O-AC01-HiSecNDR交流典配服务器",
+      "来源": "零售条码商品"
+    },
+    {
+      "商品名称": "AirEngine5773-23W(11be室内型,2+2双频,智能天线,USB)",
+      "来源": "零售条码商品"
+    }
+  ],
+  "insights": [
+    {
+      "feature": "[核心发现] SKU上新节奏",
+      "evidence": "上架时间跨度 2026-09-30 至 2026-10-31，有效日期覆盖率约 98.3%；波峰期「2026-09」集中上新 52 款（样本60条）。",
+      "interpretation": "样本识别 59/60 条有效上架日期，上新峰值落在「2026-09」（52 款）；建议对照各月上架数量和主要商品类别，并核实新品何时在不同平台销售。"
+    },
+    {
+      "feature": "[核心发现] 平台与渠道分布",
+      "evidence": "汇总渠道店铺/网店 2 家，平台结构：TradeKey(1家/50.0%)、中国制造网（Made-in-China）(1家/50.0%)（样本60条）。",
+      "interpretation": "覆盖 2 个电商平台，「TradeKey」占比约 50.0%；建议结合主力平台佣金、流量成本与客群特征布局多平台组合，防范单一渠道政策波动。"
+    },
+    {
+      "feature": "[提示参考] 商品与专利权属核查",
+      "evidence": "来源：商标与专利专项数据（多维核验）。",
+      "interpretation": "主体公开专利统计总量 135107 件；建议核对主要商品的相关专利权人和专利状态，并确认商品生产方。"
+    },
+    {
+      "feature": "[提示参考] 在售商品、品牌及商标对照",
+      "evidence": "来源：商标与专利专项数据（多维核验）。",
+      "interpretation": "主体商标总量 22819 件（当前有效 15629 件），当前页 SKU 样本 60 条、品牌 1 个；建议核对主要商品的相关专利权人和专利状态，并确认商品生产方。"
+    },
+    {
+      "feature": "[提示参考] 知识产权情况",
+      "evidence": "结合公开商标与专利储备核查，确认具备自主品牌与技术保护支撑（多维核验）。",
+      "interpretation": "具备自主知识产权底座支撑（有效商标 15629 件 / 专利 135107 件）；建议对照主力在售 SKU 核验对应外观/实用新型/发明专利有效期，防范同质化价格战。"
+    },
+    {
+      "feature": "渠道布局（样本）",
+      "evidence": "当前样本 2 家（上游总数 2 家），样本平台 2 个：TradeKey、中国制造网（Made-in-China）。",
+      "interpretation": "渠道样本只用于核验线索；上游总数与样本平台数不能推出平台份额或集中度，单一平台也不自动构成风险。"
+    }
+  ],
+  "data_source": {
+    "mcp_server": "goods-mcp-server",
+    "products": [
+      {
+        "name": "企业零售商品",
+        "product_id": "66c33eff3c0917a9a02feb9d"
+      },
+      {
+        "name": "企业商品明细",
+        "product_id": "66c33eff3c0917a9a02feb9d"
+      },
+      {
+        "name": "品牌明细",
+        "product_id": "66c702b725f04ab44cd24d5e"
+      },
+      {
+        "name": "国内外网店渠道",
+        "product_id": "672b3125338beb3ec2f5dc43"
+      }
+    ],
+    "generated_at": "2026-12-09T00:49:25+08:00",
+    "dry_run": false,
+    "unsupported_dimensions": [],
+    "source_status": {
+      "search": "not_requested",
+      "enterprise_products": "success",
+      "brand": "success",
+      "channel": "success",
+      "price": "not_requested",
+      "trend": "not_requested"
+    },
+    "evidence_status": {
+      "brand_subject_relation": "verified_subject_relation"
+    },
+    "quality_report": {
+      "total_sections": 4,
+      "populated_sections": 4,
+      "empty_sections": 0,
+      "coverage_pct": 100,
+      "section_coverage_pct": 100,
+      "detail_coverage": [
+        {
+          "scope": "企业商品明细",
+          "fetched": 60,
+          "total": 23523,
+          "pct": 0.26,
+          "status": "partial"
+        },
+        {
+          "scope": "渠道明细",
+          "fetched": 2,
+          "total": 2,
+          "pct": 100.0,
+          "status": "complete"
+        }
+      ],
+      "field_completeness": {
+        "basis": "代表记录",
+        "filled": 40,
+        "slots": 40,
+        "pct": 100.0
+      },
+      "scope_note": "章节覆盖 4/4 · 明细采集 企业商品明细 60/23,523，按样本解读 · 代表记录字段完整率约 100%（40/40）"
+    },
+    "pagination": {
+      "企业商品明细": {
+        "page_size": 10,
+        "max_pages": 6,
+        "upstream_total": 23523,
+        "latest_total": 23523,
+        "total_pages": 2353,
+        "pages_fetched": 6,
+        "pages_succeeded": 6,
+        "rows_fetched": 60,
+        "rows_scanned": 60,
+        "remaining_rows": 23463,
+        "source_exhausted": false,
+        "stop_reason": "max_pages",
+        "failed_page": null,
+        "repeated_from_page": null
+      },
+      "渠道明细": {
+        "page_size": 50,
+        "max_pages": 6,
+        "upstream_total": 2,
+        "latest_total": 2,
+        "total_pages": 1,
+        "pages_fetched": 1,
+        "pages_succeeded": 1,
+        "rows_fetched": 2,
+        "rows_scanned": 2,
+        "remaining_rows": 0,
+        "source_exhausted": true,
+        "stop_reason": "total_exhausted",
+        "failed_page": null,
+        "repeated_from_page": null
+      }
+    },
+    "data_hygiene": {
+      "raw_records": 66,
+      "dedup_removed": 0,
+      "clean_records": 66,
+      "anomaly_count": 0,
+      "anomalies": [],
+      "datasets": [
+        {
+          "dataset": "企业商品明细",
+          "raw_count": 60,
+          "dedup_removed": 0,
+          "clean_count": 60,
+          "anomaly_count": 0,
+          "anomalies": []
+        },
+        {
+          "dataset": "品牌明细",
+          "raw_count": 4,
+          "dedup_removed": 0,
+          "clean_count": 4,
+          "anomaly_count": 0,
+          "anomalies": []
+        },
+        {
+          "dataset": "渠道店铺明细",
+          "raw_count": 2,
+          "dedup_removed": 0,
+          "clean_count": 2,
+          "anomaly_count": 0,
+          "anomalies": []
+        }
+      ],
+      "summary_text": "核查商品/品牌/渠道原始明细 66 条，清洗后有效 66 条。"
+    },
+    "enabled_modules": {
+      "deep_probe_enabled": true
+    },
+    "call_usage": {
+      "executed_requests": 11,
+      "reused_requests": 0,
+      "scope": "current_report_only"
+    }
+  },
+  "schema_version": "v2",
+  "deliverables": [
+    {
+      "kind": "docx",
+      "title": "企业商品矩阵分析专报（Word）",
+      "path": "企业商品矩阵分析专报_华为技术有限公司.docx"
+    },
+    {
+      "kind": "data_json",
+      "title": "结构化分析数据包",
+      "path": "data.json"
+    }
+  ],
+  "data_insights": [
+    {
+      "topic": "在售广度",
+      "evidence": "查到零售商品 23523 件，涉及 2 个店铺或渠道",
+      "conclusion": "商品库与店铺的统计单位不同，核对销售覆盖时应按型号匹配各店铺近期在售记录",
+      "tag": "核查重点",
+      "tone": "info",
+      "sentence": "查到零售商品 23523 件，涉及 2 个店铺或渠道。商品库与店铺的统计单位不同，核对销售覆盖时应按型号匹配各店铺近期在售记录。",
+      "index": "01",
+      "scope_note": "章节覆盖 4/4 · 明细采集 企业商品明细 60/23,523，按样本解读 · 代表记录字段完整率约 100%（40/40）"
+    },
+    {
+      "topic": "SKU上新节奏",
+      "tag": "样本观察",
+      "tone": "info",
+      "evidence": "上架时间跨度 2026-09-30 至 2026-10-31，有效日期覆盖率约 98.3%；波峰期「2026-09」集中上新 52 款（样本60条）；样本识别 59/60 条有效上架日期，上新峰值落在「2026-09」（52 款）。",
+      "conclusion": "建议对照各月上架数量和主要商品类别，并核实新品何时在不同平台销售。",
+      "index": "02",
+      "sentence": "上架时间跨度 2026-09-30 至 2026-10-31，有效日期覆盖率约 98.3%；波峰期「2026-09」集中上新 52 款（样本60条）；样本识别 59/60 条有效上架日期，上新峰值落在「2026-09」（52 款）。建议对照各月上架数量和主要商品类别，并核实新品何时在不同平台销售。"
+    },
+    {
+      "topic": "平台与渠道分布",
+      "tag": "样本观察",
+      "tone": "info",
+      "evidence": "汇总渠道店铺/网店 2 家，平台结构：TradeKey(1家/50.0%)、中国制造网（Made-in-China）(1家/50.0%)（样本60条）；覆盖 2 个电商平台，「TradeKey」占比约 50.0%。",
+      "conclusion": "建议结合主力平台佣金、流量成本与客群特征布局多平台组合，防范单一渠道政策波动。",
+      "index": "03",
+      "sentence": "汇总渠道店铺/网店 2 家，平台结构：TradeKey(1家/50.0%)、中国制造网（Made-in-China）(1家/50.0%)（样本60条）；覆盖 2 个电商平台，「TradeKey」占比约 50.0%。建议结合主力平台佣金、流量成本与客群特征布局多平台组合，防范单一渠道政策波动。"
+    },
+    {
+      "topic": "商品与专利权属核查",
+      "tag": "样本观察",
+      "tone": "info",
+      "evidence": "主体公开专利统计总量 135107 件。",
+      "conclusion": "建议核对主要商品的相关专利权人和专利状态，并确认商品生产方。",
+      "index": "04",
+      "sentence": "主体公开专利统计总量 135107 件。建议核对主要商品的相关专利权人和专利状态，并确认商品生产方。"
+    },
+    {
+      "topic": "知识产权情况",
+      "tag": "样本观察",
+      "tone": "info",
+      "evidence": "结合公开商标与专利储备核查，确认具备自主品牌与技术保护支撑（多维核验）；具备自主知识产权底座支撑（有效商标 15629 件 / 专利 135107 件）。",
+      "conclusion": "建议对照主力在售 SKU 核验对应外观/实用新型/发明专利有效期，防范同质化价格战。",
+      "index": "05",
+      "sentence": "结合公开商标与专利储备核查，确认具备自主品牌与技术保护支撑（多维核验）；具备自主知识产权底座支撑（有效商标 15629 件 / 专利 135107 件）。建议对照主力在售 SKU 核验对应外观/实用新型/发明专利有效期，防范同质化价格战。"
+    }
+  ],
+  "decision_evidence": [
+    {
+      "topic": "在售广度",
+      "evidence": "查到零售商品 23523 件，涉及 2 个店铺或渠道",
+      "conclusion": "商品库与店铺的统计单位不同，核对销售覆盖时应按型号匹配各店铺近期在售记录",
+      "tag": "核查重点",
+      "tone": "info",
+      "sentence": "查到零售商品 23523 件，涉及 2 个店铺或渠道。商品库与店铺的统计单位不同，核对销售覆盖时应按型号匹配各店铺近期在售记录。"
+    }
+  ]
+}
